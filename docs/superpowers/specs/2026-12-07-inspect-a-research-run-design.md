@@ -2,7 +2,13 @@
 
 ## Visitor experience
 
-The research desk opens on the dated Forgent Power Solutions (FPS) brief. It shows the historical investment call, its thesis, and the firm's reported metrics beside the original pixel office. Visitors can open all ten existing records, replay FPS, investigate the historical HROW loop, or request research on a supported ticker. The SMLR startup failure retains its recorded error and has no replay controls.
+The site opens at the investment office reception desk. Draw the secretary, desk, monitor and folders at the same pixel scale and in the same palette as the original office. The secretary asks “What brings you in?” Three objects on the desk carry visible action labels. Each object and its label form one keyboard-accessible control with a generous touch target. On narrow screens the labels stay readable below the scene.
+
+- **Research a ticker** on the desk terminal opens a ticker form. The visitor reviews their symbol and selects **Start research** to launch the team. Entering reception or opening the form uses no live allowance.
+- **Read a research brief** on the report folder opens the dated Forgent Power Solutions (FPS) brief, with the historical investment call, thesis and metrics beside the office. The visitor can replay the team or browse the saved records.
+- **Investigate a failed run** on the incident file opens the HROW case with the first successful lookup selected. The visitor can step to the repeated requests, inspect the recorded results and read the trajectory finding.
+
+When a visitor chooses a route, the secretary turns toward the terminal or slides the selected folder across the desk. Navigation works immediately with reduced motion and every route has a shareable URL. **Front desk** and browser Back let visitors choose another path. All ten saved records remain available, including the SMLR startup failure with its recorded error.
 
 The feature this round adds is inspection. Visitors can play, pause, step backward or forward, select an event, and read its tool input and recorded result or task completion. A live viewer can pause to inspect an earlier event while new events accumulate, then return to the latest event. Each selection shows its position and identifies the source run. Replay uses the saved analysis date. Price charts appear only when a dated series is available.
 
@@ -20,6 +26,7 @@ The live action accepts one validated ticker. Keep credentials server-side. Dedu
 
 ## Acceptance
 
+- The root URL opens at reception. Each labeled object opens its stated destination by click, touch or keyboard. A visitor can return to reception and choose another route. Only submitting the ticker form can start a live run.
 - On the deployed site a visitor can open FPS, step to an analyst completion, and inspect exactly which saved event caused the delivery animation.
 - In HROW the first successful lookup and repeated requests are individually inspectable. The HROW-specific count reaches 36. Scrubbing backward restores the corresponding count and office state.
 - A fresh single-ticker run streams real events to the same office and ends with a dated report or an explicit failure. Reopening a completed run for that ticker and date consumes no new run allowance.
