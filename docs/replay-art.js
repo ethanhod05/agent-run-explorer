@@ -329,11 +329,17 @@ export function mountOffice(scene, openFolder) {
         sprite.classList.toggle('selected',i === who);
         if (i !== who || !completed || i === 3 || motion.matches || !animate) return;
         const [x,y] = seats[i];
+        const bounds = scene.getBoundingClientRect();
+        const dx = (72-x)*bounds.width/100;
+        const dy = (52-y)*bounds.height/100;
+        const lift = -bounds.height*.06;
         walk = sprite.animate([
-          {left:x+'%',top:y+'%'}, {left:x+'%',top:(y-6)+'%',offset:.12},
-          {left:'72%',top:'52%',offset:.49},{left:'72%',top:'52%',offset:.64},
-          {left:x+'%',top:y+'%'}
-        ],{duration:1150,easing:'linear'});
+          {translate:'0 0', easing:'ease-out'},
+          {translate:`0 ${lift}px`,offset:.13,easing:'ease-in-out'},
+          {translate:`${dx}px ${dy+lift}px`,offset:.48},
+          {translate:`${dx}px ${dy+lift}px`,offset:.63,easing:'ease-in-out'},
+          {translate:'0 0'}
+        ],{duration:1500});
       });
     },
     destroy() {

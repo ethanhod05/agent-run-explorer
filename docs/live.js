@@ -1,5 +1,5 @@
 import {mountResearchPanels} from './research-panels.js';
-import {newsSources} from './news.js';
+import {renderQuestReport, renderEvaluationCards} from './quest-report.js';
 import { mountInspector } from './inspector.js';
 
 const resumeKey = 'research-office-active-run';
@@ -31,7 +31,7 @@ export function mountLive(container, runId) {
     </form>
     <p class="live-status" role="status" aria-label="Research status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
-    </section><div class="live-market" hidden></div><div class="live-inspector"></div><section class="live-report" hidden><h2>&gt; QUEST REPORT</h2><div class="report-body"></div></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
+    </section><div class="live-market" hidden></div><div class="live-inspector"></div><section class="live-findings" hidden><h2>&gt; EVALUATION FINDINGS</h2><div class="evaluation-cards"></div></section><section class="live-report" hidden><h2>&gt; QUEST REPORT</h2><div class="report-body"></div></section>`;
   const form = container.querySelector('form');
   const ticker = form.elements.ticker;
   const start = form.querySelector('[type=submit]');
@@ -82,32 +82,10 @@ export function mountLive(container, runId) {
     const text = record.report;
     report.hidden = !text;
     market.hidden = !text;
-    report.querySelector("details.evidence")?.remove();
     clearPanels?.();
-    if (text) {report.append(newsSources(record)); clearPanels = mountResearchPanels(report, record, market); }
-    const body = report.querySelector('.report-body');
-    body.replaceChildren();
-    for (const line of (text || '').split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      const heading = /^#{1,6}\s+/.test(line);
-      const row = document.createElement(heading ? 'h3' : 'p');
-      const clean = line.replace(/^#{1,6}\s+/, '').replace(/^-\s+/, '• ');
-      for (const part of clean.split(/(\*\*.+?\*\*)/)) {
-        if (part.startsWith('**') && part.endsWith('**')) {
-          const strong = document.createElement('strong');
-          strong.textContent = part.slice(2,-2); row.append(strong);
-        } else row.append(document.createTextNode(part));
-      }
-      body.append(row);
-    }
-    const section = container.querySelector('.live-findings');
-    const rows = (record.findings || []).map(finding => {
-      const row = document.createElement('li');
-      row.textContent = finding.evaluation + ' · ' + finding.text;
-      return row;
-    });
-    section.querySelector('ul').replaceChildren(...rows);
-    section.hidden = !rows.length;
+    renderQuestReport(report.querySelector('.report-body'), record);
+    if (text) clearPanels = mountResearchPanels(report, record, market);
+    renderEvaluationCards(container.querySelector('.live-findings'), record, container);
   }
   async function poll() {
     const id = encodeURIComponent(record.id);
