@@ -1,0 +1,40 @@
+{
+  "execution_id": "20261016_003236",
+  "analysis_date": "2026-10-16 00:33:30",
+  "input_file": null,
+  "tickers": [
+    "AGFY",
+    "UEIC",
+    "ASTS",
+    "MDXG",
+    "RKLB"
+  ],
+  "output_files": [
+    "output/alpha_investment_report_20261016_003236.md"
+  ],
+  "agent_count": 4,
+  "task_count": 11,
+  "model": "gpt-4o-mini",
+  "prompt_version": "v2",
+  "elapsed_seconds": 52.4,
+  "tool_calls_made": 10,
+  "trace_file": "output/traces/trace_20261016_003236.json",
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "ungrounded_tickers": [],
+  "grounding_retried": false,
+  "grounding_passed": true,
+  "thesis_consistency_rate": 1.0,
+  "inconsistent_tickers": [],
+  "thesis_passed": true,
+  "trajectory_severity": "ok",
+  "trajectory_passed": true,
+  "repeated_call_tickers": [],
+  "total_tool_calls_in_trajectory": 10,
+  "total_tokens": 53047,
+  "prompt_tokens": 45512,
+  "cached_prompt_tokens": 12288,
+  "completion_tokens": 7535,
+  "successful_requests": 31,
+  "estimated_cost_usd": 0.0104262
+}

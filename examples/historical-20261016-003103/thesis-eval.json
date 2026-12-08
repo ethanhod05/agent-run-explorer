@@ -1,0 +1,51 @@
+{
+  "per_ticker": [
+    {
+      "ticker": "IONQ",
+      "applicable": true,
+      "call": "BUY",
+      "fundamental_score": 0.5,
+      "signals": [
+        [
+          "Revenue Growth",
+          "286.8%",
+          1.0
+        ],
+        [
+          "Earnings Growth",
+          "0.0%",
+          -1.0
+        ],
+        [
+          "Upside Potential",
+          "86.5%",
+          1.5
+        ],
+        [
+          "Net Margin",
+          "0.0%",
+          -1.0
+        ],
+        [
+          "Operating Margin",
+          "-408.2%",
+          -0.75
+        ],
+        [
+          "Current Ratio",
+          10.66,
+          0.5
+        ],
+        [
+          "Debt/Equity",
+          1.63,
+          0.25
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    }
+  ],
+  "inconsistent_tickers": [],
+  "thesis_consistency_rate": 1.0
+}

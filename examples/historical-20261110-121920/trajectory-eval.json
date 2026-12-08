@@ -1,0 +1,105 @@
+{
+  "segments": [
+    {
+      "agent": "Financial Data Quality Specialist",
+      "ticker": null,
+      "tool_call_count": 0,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "SMLR",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "HROW",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "AGFY",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "VERX",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "MDXG",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "SMLR",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "HROW",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "AGFY",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "VERX",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "MDXG",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Senior Portfolio Manager",
+      "ticker": null,
+      "tool_call_count": 0,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    }
+  ],
+  "repeated_call_tickers": [],
+  "total_tool_calls": 10,
+  "total_tasks": 12,
+  "severity": "ok",
+  "trajectory_passed": true
+}

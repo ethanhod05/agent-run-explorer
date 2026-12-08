@@ -1,0 +1,161 @@
+{
+  "per_ticker": [
+    {
+      "ticker": "AGFY",
+      "applicable": true,
+      "call": "SELL",
+      "fundamental_score": -2.0,
+      "signals": [
+        [
+          "Net Margin",
+          "-192.4%",
+          -1.0
+        ],
+        [
+          "Operating Margin",
+          "-187.1%",
+          -0.75
+        ],
+        [
+          "Current Ratio",
+          0.64,
+          -0.5
+        ],
+        [
+          "Debt/Equity",
+          2.42,
+          0.25
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    },
+    {
+      "ticker": "HROW",
+      "applicable": true,
+      "call": "BUY",
+      "fundamental_score": 3.0,
+      "signals": [
+        [
+          "Revenue Growth",
+          "38.6%",
+          1.0
+        ],
+        [
+          "Earnings Growth",
+          "810.4%",
+          1.0
+        ],
+        [
+          "Upside Potential",
+          "106.7%",
+          1.5
+        ],
+        [
+          "Net Margin",
+          "-9.4%",
+          -1.0
+        ],
+        [
+          "Operating Margin",
+          "11.6%",
+          0.75
+        ],
+        [
+          "Current Ratio",
+          2.29,
+          0.5
+        ],
+        [
+          "Debt/Equity",
+          1015.18,
+          -0.75
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    },
+    {
+      "ticker": "MDXG",
+      "applicable": false,
+      "call": null
+    },
+    {
+      "ticker": "SMLR",
+      "applicable": true,
+      "call": "HOLD",
+      "fundamental_score": 2.5,
+      "signals": [
+        [
+          "Net Margin",
+          "72.7%",
+          1.0
+        ],
+        [
+          "Operating Margin",
+          "37.2%",
+          0.75
+        ],
+        [
+          "Current Ratio",
+          1.97,
+          0.5
+        ],
+        [
+          "Debt/Equity",
+          0.04,
+          0.25
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    },
+    {
+      "ticker": "VERX",
+      "applicable": true,
+      "call": "HOLD",
+      "fundamental_score": 1.0,
+      "signals": [
+        [
+          "Revenue Growth",
+          "11.0%",
+          1.0
+        ],
+        [
+          "Earnings Growth",
+          "0.0%",
+          -1.0
+        ],
+        [
+          "Upside Potential",
+          "17.6%",
+          1.5
+        ],
+        [
+          "Net Margin",
+          "-5.8%",
+          -1.0
+        ],
+        [
+          "Operating Margin",
+          "7.9%",
+          0.75
+        ],
+        [
+          "Current Ratio",
+          0.75,
+          -0.5
+        ],
+        [
+          "Debt/Equity",
+          194.24,
+          0.25
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    }
+  ],
+  "inconsistent_tickers": [],
+  "thesis_consistency_rate": 1.0
+}

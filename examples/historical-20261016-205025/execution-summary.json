@@ -1,0 +1,36 @@
+{
+  "execution_id": "20261016_205025",
+  "analysis_date": "2026-10-16 20:50:43",
+  "input_file": null,
+  "tickers": [
+    "CBRL"
+  ],
+  "output_files": [
+    "output/alpha_investment_report_20261016_205025.md"
+  ],
+  "agent_count": 4,
+  "task_count": 3,
+  "model": "gpt-4o-mini",
+  "prompt_version": "v2",
+  "elapsed_seconds": 16.1,
+  "tool_calls_made": 2,
+  "trace_file": "output/traces/trace_20261016_205025.json",
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "ungrounded_tickers": [],
+  "grounding_retried": false,
+  "grounding_passed": true,
+  "thesis_consistency_rate": 1.0,
+  "inconsistent_tickers": [],
+  "thesis_passed": true,
+  "trajectory_severity": "ok",
+  "trajectory_passed": true,
+  "repeated_call_tickers": [],
+  "total_tool_calls_in_trajectory": 2,
+  "total_tokens": 58176,
+  "prompt_tokens": 49276,
+  "cached_prompt_tokens": 12288,
+  "completion_tokens": 8900,
+  "successful_requests": 36,
+  "estimated_cost_usd": 0.011809799999999999
+}

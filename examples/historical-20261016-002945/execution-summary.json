@@ -1,0 +1,36 @@
+{
+  "execution_id": "20261016_002945",
+  "analysis_date": "2026-10-16 00:30:02",
+  "input_file": null,
+  "tickers": [
+    "IONQ"
+  ],
+  "output_files": [
+    "output/alpha_investment_report_20261016_002945.md"
+  ],
+  "agent_count": 4,
+  "task_count": 3,
+  "model": "gpt-4o-mini",
+  "prompt_version": "v2",
+  "elapsed_seconds": 14.3,
+  "tool_calls_made": 2,
+  "trace_file": "output/traces/trace_20261016_002945.json",
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "ungrounded_tickers": [],
+  "grounding_retried": false,
+  "grounding_passed": true,
+  "thesis_consistency_rate": 1.0,
+  "inconsistent_tickers": [],
+  "thesis_passed": true,
+  "trajectory_severity": "ok",
+  "trajectory_passed": true,
+  "repeated_call_tickers": [],
+  "total_tool_calls_in_trajectory": 2,
+  "total_tokens": 5064,
+  "prompt_tokens": 3735,
+  "cached_prompt_tokens": 0,
+  "completion_tokens": 1329,
+  "successful_requests": 5,
+  "estimated_cost_usd": 0.00135765
+}

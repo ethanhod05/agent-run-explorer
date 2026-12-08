@@ -1,0 +1,49 @@
+{
+  "timestamp": "2026-10-16T04:32:38.357532+00:00",
+  "canary_ticker": "AAPL",
+  "sources": {
+    "yfinance_fundamentals": {
+      "status": "ok",
+      "detail": "real fundamentals returned"
+    },
+    "yfinance_news": {
+      "status": "fail",
+      "detail": "0 articles for a canary ticker that should always have news"
+    },
+    "yfinance_market": {
+      "status": "ok",
+      "detail": "price history returned"
+    },
+    "sec_edgar_fundamentals": {
+      "status": "ok",
+      "detail": "real XBRL filings data returned"
+    },
+    "finnhub_quote": {
+      "status": "ok",
+      "detail": "real quote returned"
+    },
+    "finnhub_news": {
+      "status": "ok",
+      "detail": "5 articles returned"
+    }
+  },
+  "coverage": {
+    "fundamentals": {
+      "status": "ok",
+      "via": "primary",
+      "primary_detail": "real fundamentals returned"
+    },
+    "news": {
+      "status": "degraded",
+      "via": "fallback",
+      "primary_detail": "0 articles for a canary ticker that should always have news",
+      "fallback_detail": "5 articles returned"
+    },
+    "market": {
+      "status": "ok",
+      "via": "primary",
+      "primary_detail": "price history returned"
+    }
+  },
+  "overall": "degraded"
+}

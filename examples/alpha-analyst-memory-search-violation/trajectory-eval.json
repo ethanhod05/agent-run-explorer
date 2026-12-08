@@ -1,0 +1,35 @@
+{
+  "segments": [
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "AAPL",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "AAPL",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Senior Portfolio Manager",
+      "ticker": null,
+      "tool_call_count": 2,
+      "completed": true,
+      "severity": "fail",
+      "violations": [
+        "Senior Portfolio Manager made 2 tool call(s) but this role should never call a tool"
+      ]
+    }
+  ],
+  "repeated_call_tickers": [],
+  "total_tool_calls": 4,
+  "total_tasks": 3,
+  "severity": "fail",
+  "trajectory_passed": false
+}

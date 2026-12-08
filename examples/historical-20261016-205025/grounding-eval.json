@@ -1,0 +1,47 @@
+{
+  "reported_tickers": [
+    "CBRL"
+  ],
+  "traced_tickers": [
+    "CBRL"
+  ],
+  "ungrounded_tickers": [],
+  "used_fallback_parsing": false,
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "per_ticker": [
+    {
+      "ticker": "CBRL",
+      "in_trace": true,
+      "claimed_numbers": [
+        -26.5,
+        -2.2,
+        -0.0,
+        0.46,
+        0.58,
+        1.0,
+        1.56,
+        2.0,
+        2.4,
+        3.0,
+        3.05,
+        3.22,
+        4.0,
+        5.0,
+        6.7,
+        31.35,
+        31.8,
+        49.26,
+        50.71,
+        68.97,
+        85.1,
+        216.66,
+        36535000.0,
+        43626876.0,
+        1036057024.0,
+        1541647104.0
+      ],
+      "unverified_numbers": []
+    }
+  ]
+}

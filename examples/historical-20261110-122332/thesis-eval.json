@@ -1,0 +1,51 @@
+{
+  "per_ticker": [
+    {
+      "ticker": "NVDA",
+      "applicable": true,
+      "call": "BUY",
+      "fundamental_score": 6.0,
+      "signals": [
+        [
+          "Revenue Growth",
+          "105.9%",
+          1.0
+        ],
+        [
+          "Earnings Growth",
+          "127.8%",
+          1.0
+        ],
+        [
+          "Upside Potential",
+          "94.6%",
+          1.5
+        ],
+        [
+          "Net Margin",
+          "63.7%",
+          1.0
+        ],
+        [
+          "Operating Margin",
+          "66.2%",
+          0.75
+        ],
+        [
+          "Current Ratio",
+          4.59,
+          0.5
+        ],
+        [
+          "Debt/Equity",
+          16.97,
+          0.25
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    }
+  ],
+  "inconsistent_tickers": [],
+  "thesis_consistency_rate": 1.0
+}

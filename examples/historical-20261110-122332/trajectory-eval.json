@@ -1,0 +1,33 @@
+{
+  "segments": [
+    {
+      "agent": "Quantitative Financial Analyst",
+      "ticker": "NVDA",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Market Intelligence Analyst",
+      "ticker": "NVDA",
+      "tool_call_count": 1,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    },
+    {
+      "agent": "Senior Portfolio Manager",
+      "ticker": null,
+      "tool_call_count": 0,
+      "completed": true,
+      "severity": "ok",
+      "violations": []
+    }
+  ],
+  "repeated_call_tickers": [],
+  "total_tool_calls": 2,
+  "total_tasks": 3,
+  "severity": "ok",
+  "trajectory_passed": true
+}

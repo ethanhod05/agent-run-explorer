@@ -1,0 +1,51 @@
+{
+  "per_ticker": [
+    {
+      "ticker": "CBRL",
+      "applicable": true,
+      "call": "SELL",
+      "fundamental_score": -1.0,
+      "signals": [
+        [
+          "Revenue Growth",
+          "-2.2%",
+          -1.0
+        ],
+        [
+          "Earnings Growth",
+          "85.1%",
+          1.0
+        ],
+        [
+          "Upside Potential",
+          "-26.5%",
+          -1.5
+        ],
+        [
+          "Net Margin",
+          "1.0%",
+          1.0
+        ],
+        [
+          "Operating Margin",
+          "2.4%",
+          0.75
+        ],
+        [
+          "Current Ratio",
+          0.58,
+          -0.5
+        ],
+        [
+          "Debt/Equity",
+          216.66,
+          -0.75
+        ]
+      ],
+      "consistent": true,
+      "reason": null
+    }
+  ],
+  "inconsistent_tickers": [],
+  "thesis_consistency_rate": 1.0
+}

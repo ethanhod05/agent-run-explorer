@@ -1,0 +1,48 @@
+{
+  "reported_tickers": [
+    "IONQ"
+  ],
+  "traced_tickers": [
+    "IONQ"
+  ],
+  "ungrounded_tickers": [],
+  "used_fallback_parsing": false,
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "per_ticker": [
+    {
+      "ticker": "IONQ",
+      "in_trace": true,
+      "claimed_numbers": [
+        -87774752.0,
+        -408.2,
+        -60.5,
+        -25.55,
+        -14.5,
+        0.0,
+        0.42,
+        0.53,
+        1.0,
+        1.63,
+        2.0,
+        3.0,
+        3.93,
+        4.0,
+        5.0,
+        10.66,
+        30.9,
+        34.35,
+        56.46,
+        64.06,
+        86.5,
+        100.0,
+        286.8,
+        2027.0,
+        54498000.0,
+        2118968960.0,
+        13916408832.0
+      ],
+      "unverified_numbers": []
+    }
+  ]
+}

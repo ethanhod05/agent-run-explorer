@@ -1,0 +1,53 @@
+{
+  "reported_tickers": [
+    "FPS"
+  ],
+  "traced_tickers": [
+    "FPS"
+  ],
+  "ungrounded_tickers": [],
+  "used_fallback_parsing": false,
+  "ticker_grounding_rate": 1.0,
+  "numeric_grounding_rate": 1.0,
+  "per_ticker": [
+    {
+      "ticker": "FPS",
+      "in_trace": true,
+      "claimed_numbers": [
+        -87482752.0,
+        0.0,
+        0.18,
+        0.23,
+        0.24,
+        0.38,
+        0.74,
+        1.0,
+        1.54,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        5.09,
+        5.8,
+        6.0,
+        10.45,
+        11.21,
+        12.8,
+        17.0,
+        22.68,
+        35.0,
+        51.77,
+        75.6,
+        94.3,
+        104.82,
+        128.3,
+        2026.0,
+        2027.0,
+        97477000.0,
+        703771008.0,
+        7234575360.0
+      ],
+      "unverified_numbers": []
+    }
+  ]
+}
