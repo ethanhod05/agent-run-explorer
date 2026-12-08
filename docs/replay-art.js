@@ -304,6 +304,7 @@ export function mountOffice(scene, openFolder) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const bubble = document.createElement('span');
   bubble.className = 'agent-speech';
+  bubble.setAttribute('aria-hidden','true');
   scene.append(bubble);
   let walk;
   let delivery;
@@ -316,6 +317,7 @@ export function mountOffice(scene, openFolder) {
       const completed = event?.type === 'task_complete';
       folder.hidden = !completed;
       bubble.hidden = who < 0;
+      bubble.classList.toggle("manager", who === 3);
       if (who >= 0) {
         const [x,y] = seats[who];
         bubble.style.left = x+'%';
@@ -349,6 +351,24 @@ export function mountOffice(scene, openFolder) {
           {opacity:1, scale:'1'}
         ],{duration:1450,easing:'ease-out'});
       });
+    },
+    setLiveWork(event) {
+      const role = AGENT_BY_ROLE[event?.agent];
+      const synthesizing = event?.type === 'task_complete' && role?.key === 'news';
+      const working = synthesizing ? 'portfolio' : event?.type === 'retry_started' ? 'portfolio'
+        : event?.type === 'tool_call' ? role?.key : null;
+      stations.forEach(({sprite,desk}, index) => {
+        const active = Boolean(working && AGENTS[index].key === working);
+        sprite.classList.toggle('working',active);
+        desk.classList.toggle('working',active);
+      });
+      if (synthesizing) {
+        bubble.hidden = false;
+        bubble.style.left = seats[3][0] + '%';
+        bubble.style.top = seats[3][1] + '%';
+        bubble.classList.add('manager');
+        bubble.textContent = 'Awaiting synthesis…';
+      }
     },
     destroy() {
       cancelWalk();

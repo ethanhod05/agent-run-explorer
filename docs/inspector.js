@@ -158,6 +158,7 @@ export function mountInspector(container, record) {
     empty.textContent = live && record.status === 'running' ? 'Waiting for the first event.' : record.status === 'idle' ? 'Enter a ticker to send the team on a quest.' : 'No events were recorded.';
     controls.hidden = browse.hidden = detail.hidden = !event;
     if (redrawEvidence) office.draw(event,animate);
+    office.setLiveWork(live && follow && record.status === 'running' ? event : null);
     if (!event) return;
     appendRows();
     rowButtons.forEach((b,i) => {

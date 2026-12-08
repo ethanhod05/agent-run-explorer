@@ -29,6 +29,7 @@ export function mountLive(container, runId) {
       </div>
       <button type="submit" aria-label="Start research">ANALYZE!</button>
     </form>
+    <nav class="terminal-nav" aria-label="Research panels"><button type="button" data-panel="live-inspector">Office</button><button type="button" data-panel="live-findings" hidden>Evaluations</button><button type="button" data-panel="live-report" hidden>Report</button></nav>
     <p class="live-status" role="status" aria-label="Research status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
     </section><div class="live-market" hidden></div></div>
@@ -47,6 +48,23 @@ export function mountLive(container, runId) {
   const stage = container.querySelector('.live-inspector');
   const report = container.querySelector('.live-report');
   const abort = new AbortController();
+  const shortcuts = [...container.querySelectorAll('[data-panel]')];
+  const refreshShortcuts = () => shortcuts.forEach(button => {
+    button.hidden = container.querySelector('.' + button.dataset.panel).hidden;
+  });
+  for (const button of shortcuts) button.addEventListener('click', () => {
+    const target = container.querySelector('.' + button.dataset.panel);
+    const heading = target.querySelector('h2');
+    heading.tabIndex = -1;
+    heading.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+  const resetScroll = () => {
+    report.scrollTop = 0;
+    window.scrollTo({top:0,behavior:'instant'});
+  };
+  const scrollRestoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
   let inspector, record, timer, clearPanels;
   let cached = false;
   const message = text => { status.textContent = text; };
@@ -88,6 +106,7 @@ export function mountLive(container, runId) {
     renderQuestReport(report.querySelector('.report-body'), record);
     if (text) clearPanels = mountResearchPanels(report, record, market, eventId => inspector.selectEvent(eventId));
     renderEvaluationCards(container.querySelector('.live-findings'), record, container);
+    refreshShortcuts();
   }
   async function poll() {
     const id = encodeURIComponent(record.id);
@@ -131,6 +150,8 @@ export function mountLive(container, runId) {
     if (!/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
     container.querySelector('.live-findings').hidden = true;
     lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true; market.hidden = true;
+    refreshShortcuts();
+    resetScroll();
     try {
       const raw = await request('/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:symbol})});
       activeRun(raw.id);
@@ -144,11 +165,12 @@ export function mountLive(container, runId) {
     }
   });
   inspector = mountInspector(stage, {live:true,status:"idle",events:[]});
+  resetScroll();
   if (!endpoint) { lock(true); message('Live research is offline. Both saved cases are available below.'); }
   else {
     const prior = runId || activeRun();
     if (prior) void resume(prior);
     else message('Request one ticker. Completed research for today is reused.');
   }
-  return () => { container.closest("main")?.classList.remove("research-terminal"); abort.abort(); clearPanels?.(); clearTimeout(timer); inspector?.destroy(); };
+  return () => { container.closest("main")?.classList.remove("research-terminal"); history.scrollRestoration = scrollRestoration; abort.abort(); clearPanels?.(); clearTimeout(timer); inspector?.destroy(); };
 }
