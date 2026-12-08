@@ -1,3 +1,4 @@
+import {mountResearchPanels} from './research-panels.js';
 import {newsSources} from './news.js';
 import { mountInspector } from './inspector.js';
 
@@ -18,31 +19,20 @@ export function mountLive(container, runId) {
     .map(meta => meta.content.trim()).filter(Boolean).pop()?.replace(/\/$/, '');
   container.innerHTML = `
     <form class="ticker-form"><label for="research-ticker">Ticker symbol</label>
-      <input id="research-ticker" name="ticker" placeholder="HROW" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input id="research-ticker" name="ticker" placeholder="HROW" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button type="submit">Start research</button>
     </form>
-    <p class="live-status" role="status"></p>
+    <p class="live-status" role="status" aria-label="Research status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
     <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><div class="report-body"></div></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
-  const supported = document.querySelector('meta[name="research-tickers"]')?.content.split(',').filter(Boolean) || [];
   const form = container.querySelector('form');
-  if (endpoint && supported.length) {
-    const list = document.createElement('datalist');
-    list.id = 'supported-tickers';
-    for (const symbol of supported) list.append(new Option(symbol, symbol));
-    form.elements.ticker.setAttribute('list', list.id);
-    const hint = document.createElement('small');
-    hint.className = 'ticker-list';
-    hint.textContent = 'Available tickers · ' + supported.join(', ');
-    form.append(list, hint);
-  }
   const ticker = form.elements.ticker;
   const start = form.querySelector('button');
   const status = container.querySelector('[role=status]');
   const stage = container.querySelector('.live-inspector');
   const report = container.querySelector('.live-report');
   const abort = new AbortController();
-  let inspector, record, timer;
+  let inspector, record, timer, clearPanels;
   let cached = false;
   const message = text => { status.textContent = text; };
   const lock = enabled => { start.disabled = enabled; ticker.disabled = enabled; };
@@ -79,7 +69,8 @@ export function mountLive(container, runId) {
     const text = record.report;
     report.hidden = !text;
     report.querySelector("details.evidence")?.remove();
-    if (text) report.append(newsSources(record));
+    clearPanels?.();
+    if (text) {report.append(newsSources(record)); clearPanels = mountResearchPanels(report, record); }
     const body = report.querySelector('.report-body');
     body.replaceChildren();
     for (const line of (text || '').split(/\r?\n/)) {
@@ -143,7 +134,7 @@ export function mountLive(container, runId) {
     event.preventDefault();
     if (start.disabled || !endpoint) return;
     const symbol = ticker.value.trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
+    if (!/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
     container.querySelector('.live-findings').hidden = true;
     lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true;
     try {
@@ -164,5 +155,5 @@ export function mountLive(container, runId) {
     if (prior) void resume(prior);
     else message('Request one ticker. Completed research for today is reused.');
   }
-  return () => { abort.abort(); clearTimeout(timer); inspector?.destroy(); };
+  return () => { abort.abort(); clearPanels?.(); clearTimeout(timer); inspector?.destroy(); };
 }

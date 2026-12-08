@@ -48,7 +48,7 @@ test('a cached run survives a dropped final read without resubmission', async ({
   await page.goto('/index.html#research');
   await page.getByLabel('Ticker symbol').fill('HROW');
   await page.getByRole('button',{name:'Start research'}).click();
-  await expect(page.getByRole('status')).toContainText('Reopened today’s saved run.', {timeout:8000});
+  await expect(page.getByRole('status',{name:'Research status'})).toContainText('Reopened today’s saved run.', {timeout:8000});
   await expect(page.getByText('Recorded report with a failed trajectory.')).toBeVisible();
   expect(posts).toBe(1);
 });
@@ -59,7 +59,7 @@ test('a shared interrupted run loads without a POST or an empty research brief',
   await page.route('**/demo-api/runs', route => { starts++; return route.abort(); });
   await page.route('**/demo-api/runs/old1', route => route.fulfill({json:{id:'old1',ticker:'FPS',status:'interrupted',error:'Research interrupted.',output:'Research interrupted.',events:[]}}));
   await page.goto('/index.html#research/old1');
-  await expect(page.getByRole('status')).toHaveText('Research interrupted.');
+  await expect(page.getByRole('status',{name:'Research status'})).toHaveText('Research interrupted.');
   await expect(page.getByRole('heading',{name:'Research brief'})).toHaveCount(0);
   expect(starts).toBe(0);
 });

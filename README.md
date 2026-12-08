@@ -10,6 +10,12 @@ Visit the [research office](https://ethanhod05.github.io/agent-run-explorer/). A
 
 The office art and crew behavior are adapted from the [original framework at its pinned revision](https://github.com/ethanhod05/mutli-agent-framework/tree/65dc474eac64018257135ee5d7aeb329d9628836). Saved runs use the evidence in this repository and make no paid API calls.
 
+## Inspect the Evidence Behind an Investment Call
+
+Open the [FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#brief/FPS) and expand **News sources used in this run** to open the articles the analyst read. Under **Inspect report claims**, choose a reported metric, a sentiment claim or the investment call to see its recorded evidence and evaluation. The market chart shows real closes over its labeled window; use the period buttons and arrow keys to explore it. The brief's date identifies when the analysis was made.
+
+At the [research terminal](https://ethanhod05.github.io/agent-run-explorer/#research), enter an equity symbol. The provider checks new symbols before a fresh run uses the daily allowance. The office shows analyst tool use and handoffs, plus synthesis retries when recorded. The completed report opens with its sources, chart and claim inspection.
+
 ## What it does
 
 This workflow runs the existing small-cap multi-agent framework, evaluates the resulting report

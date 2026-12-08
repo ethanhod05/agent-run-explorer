@@ -1,3 +1,4 @@
+import {mountResearchPanels} from './research-panels.js';
 import {newsSources} from './news.js';
 import { mountDesk } from './office-art.js';
 
@@ -85,7 +86,8 @@ function renderCase(container,record,mountInspector) {
   if (record.report) container.append(evidence('Full recorded report',record.report));
   container.append(evidence('Saved workflow output',record.output,!record.events.length));
   container.append(link('Browse all saved records →','#records','archive-link'));
-  return inspector;
+  const clearPanels = record.report ? mountResearchPanels(container,record) : null;
+  return () => { inspector.destroy(); clearPanels?.(); };
 }
 async function render() {
   const current = ++generation;
