@@ -11,9 +11,16 @@ from export_cases import normalize_event
 from public import final_evaluations, public_event, public_value
 
 
+class NoCallbackRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def main(ticker, day):
     callback = os.environ.pop("WORKER_CALLBACK")
     token = os.environ.pop("WORKER_TOKEN")
+
+    transport = urllib.request.build_opener(NoCallbackRedirect())
 
     def publish(message):
         payload = json.dumps(message, allow_nan=False).encode()
@@ -21,7 +28,9 @@ def main(ticker, day):
             "Content-Type": "application/json", "Authorization": "Bearer " + token})
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(request, timeout=12) as response:
+                with transport.open(request, timeout=12) as response:
+                    if response.status != 204:
+                        raise OSError("Worker update was not acknowledged")
                     response.read()
                 return
             except OSError:
