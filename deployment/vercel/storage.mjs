@@ -6,7 +6,9 @@ const options = {access: 'private', addRandomSuffix: false, contentType: 'applic
 
 export const storage = {
   async read(key) {
-    const obj = await get(key, {access: 'private', useCache: false});
+    // Compressed responses carry weak transport validators. Conditional writes
+    // need the strong validator for the exact bytes returned by this read.
+    const obj = await get(key, {access: 'private', useCache: false, headers: {'Accept-Encoding': 'identity'}});
     if (!obj) return null;
     return {data: await new Response(obj.stream).json(), tag: obj.blob.etag};
   },
@@ -14,7 +16,7 @@ export const storage = {
     await put(key, JSON.stringify(data), {...options, allowOverwrite: false});
   },
   async replace(key, tag, data) {
-    if (typeof tag !== 'string' || !tag.trim()) throw Error('Private storage returned no ETag.');
+    if (typeof tag !== 'string' || !/^"[^"]+"$/.test(tag)) throw Error('Private storage returned no strong ETag.');
     try {
       await put(key, JSON.stringify(data), {...options, allowOverwrite: true, ifMatch: tag});
       return true;

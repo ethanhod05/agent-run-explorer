@@ -108,8 +108,8 @@ test('a missing run record is archived on expiry before the global slot changes 
   assert.equal((await api.inspect(active.id)).status, 'interrupted');
 });
 
-test('a missing ETag can never turn a conditional write into an unconditional overwrite', async () => {
-  for (const tag of [undefined, null, '', '  ']) {
-    await assert.rejects(storage.replace(ledgerKey, tag, {}), /no ETag/);
+test('a weak or missing ETag can never turn a conditional write into an unconditional overwrite', async () => {
+  for (const tag of [undefined, null, '', '  ', 'W/"compressed-tag"']) {
+    await assert.rejects(storage.replace(ledgerKey, tag, {}), /no strong ETag/);
   }
 });
