@@ -38,6 +38,9 @@ export function mountInspector(container, record) {
   const scene = node('div', null, 'inspection-office');
   const controls = node('div', null, 'inspection-controls');
   const empty = node('p');
+  const announcement = node('div', null, 'inspection-announcement');
+  announcement.setAttribute('aria-live','polite');
+  announcement.setAttribute('aria-atomic','true');
   const transport = node('div', null, 'inspection-transport');
   const play = action('Play', togglePlay);
   const back = action('Step back', () => select(index-1));
@@ -47,6 +50,7 @@ export function mountInspector(container, record) {
     index = events.length-1;
     stopPlayback();
     render(true);
+    announceSelection();
   });
   const scrub = node('input');
   scrub.type = 'range';
@@ -66,7 +70,7 @@ export function mountInspector(container, record) {
     shortcuts.append(action('First lookup',()=>select(hrowIndices[0])),
       action('First repeat',()=>select(hrowIndices[1] ?? hrowIndices[0])),
       action('Trajectory finding',()=>{
-        select(hrowIndices.at(-1));
+        select(hrowIndices.at(-1),true,'Trajectory finding. ' + [...finding.children].map(p=>p.textContent).join(' '));
         finding.hidden = false;
       }));
   }
@@ -109,18 +113,25 @@ export function mountInspector(container, record) {
   const office = mountOffice(scene,openDelivery);
   const delivery = action('Inspect delivered task',openDelivery);
   transport.append(delivery);
-  root.append(node('h2',live ? 'Live office' : 'Office replay'),source,scene,empty,controls,shortcuts,finding,browse,detail);
+  root.append(node('h2',live ? 'Live office' : 'Office replay'),source,scene,empty,announcement,controls,shortcuts,finding,browse,detail);
 
   function stopPlayback() {
     clearInterval(timer);
     timer = null;
   }
-  function select(i, animate=true) {
+  function announceSelection(note) {
+    const event = events[index];
+    if (!event) return;
+    const summary = event.type === 'task_complete' ? 'Task complete' : event.tool || event.type;
+    announcement.textContent = ['Selected '+(index+1)+' of '+events.length,summary,counter.textContent,note].filter(Boolean).join('. ');
+  }
+  function select(i, animate=true, note) {
     stopPlayback();
     follow = false;
     finding.hidden = true;
     index = Math.max(0,Math.min(events.length-1,i));
     render(animate);
+    announceSelection(note);
   }
   function togglePlay() {
     if (live) {
@@ -138,6 +149,7 @@ export function mountInspector(container, record) {
       },1800);
     }
     render(false);
+    announceSelection();
   }
   function render(animate, redrawEvidence=true) {
     const event = events[index];

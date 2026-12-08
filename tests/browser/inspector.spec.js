@@ -44,3 +44,28 @@ test('startup failure has no fabricated events', async ({page}) => {
   await expect(page.getByText('No events were recorded.',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Play',exact:true})).toHaveCount(0);
 });
+
+test('manual selections announce the event without moving focus or announcing live arrivals', async ({page}) => {
+  await page.goto('/#incident/HROW');
+  const repeat = page.getByRole('button',{name:'First repeat'});
+  await repeat.focus();
+  await repeat.press('Enter');
+  const notice = page.locator('.inspection-announcement');
+  await expect(repeat).toBeFocused();
+  await expect(notice).toHaveAttribute('aria-live','polite');
+  await expect(notice).toHaveAttribute('aria-atomic','true');
+  await expect(notice).toContainText('HROW lookup 2 of 36');
+  await page.evaluate(async (events)=>{
+    const {mountInspector} = await import('/inspector.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.id = 'live-test';
+    const record = {live:true,events:events.slice(0,2)};
+    const view = mountInspector(container,record);
+    container.querySelector('.inspection-transport button').click();
+    view.update({...record,events});
+  },fps.events);
+  const live = page.locator('#live-test');
+  await expect(live.locator('.inspection-position')).toHaveText('Event 1 of 5');
+  await expect(live.locator('.inspection-announcement')).toContainText('Selected 1 of 2');
+});
