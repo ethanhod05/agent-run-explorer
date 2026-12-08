@@ -1,5 +1,6 @@
 import {createHmac, timingSafeEqual} from 'node:crypto';
-import {Sandbox} from '@vercel/sandbox';
+import sdk from '../generated/sandbox.cjs';
+const {Sandbox} = sdk;
 import {HttpError, research, runtimeMs} from '../core.mjs';
 import {storage} from '../storage.mjs';
 

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from './api/research.mjs';
 import {research} from './core.mjs';
-import {ledgerKey} from './storage.mjs';
+import {ledgerKey, storage} from './storage.mjs';
 
 function fixture() {
   let time = Date.parse('2026-12-07T23:58:00Z');
@@ -93,5 +93,23 @@ test('HTTP admission rejects unsafe origins, malformed submissions and unknown c
   } finally {
     if (old === undefined) delete process.env.LIVE_CALLBACK_SECRET;
     else process.env.LIVE_CALLBACK_SECRET = old;
+  }
+});
+
+test('a missing run record is archived on expiry before the global slot changes hands', async () => {
+  const {store, api, advance} = fixture();
+  const create = store.create;
+  store.create = async () => { throw Error('interrupted write'); };
+  await assert.rejects(api.reserve('ABC'), /interrupted write/);
+  const {data: {active}} = await store.read(ledgerKey);
+  store.create = create;
+  advance(28 * 60_000);
+  assert.equal((await api.reserve('DEF')).fresh, true);
+  assert.equal((await api.inspect(active.id)).status, 'interrupted');
+});
+
+test('a missing ETag can never turn a conditional write into an unconditional overwrite', async () => {
+  for (const tag of [undefined, null, '', '  ']) {
+    await assert.rejects(storage.replace(ledgerKey, tag, {}), /no ETag/);
   }
 });

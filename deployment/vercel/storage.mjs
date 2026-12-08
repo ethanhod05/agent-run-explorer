@@ -14,6 +14,7 @@ export const storage = {
     await put(key, JSON.stringify(data), {...options, allowOverwrite: false});
   },
   async replace(key, tag, data) {
+    if (typeof tag !== 'string' || !tag.trim()) throw Error('Private storage returned no ETag.');
     try {
       await put(key, JSON.stringify(data), {...options, allowOverwrite: true, ifMatch: tag});
       return true;

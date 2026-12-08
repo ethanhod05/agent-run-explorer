@@ -23,7 +23,17 @@ export function research({store, launch, now = Date.now}) {
     const run = saved?.data || (fallback && blank(fallback));
     if (!run) throw new HttpError(404, 'Unknown research run.');
     if (run.status === 'running' && now() >= run.expires) {
-      return {...run, status: 'interrupted', error: 'The research worker stopped before completion.'};
+      const ended = {...run, status: 'interrupted', error: 'The research worker stopped before completion.'};
+      if (!saved) {
+        // The original Function may have stopped between admission and initial record creation.
+        // Preserve the ID before any later admission can retire the ledger's active pointer.
+        try { await store.create(runKey(id), ended); }
+        catch (error) {
+          if (!await store.read(runKey(id))) throw error;
+          return inspect(id, fallback);
+        }
+      }
+      return ended;
     }
     return run;
   }

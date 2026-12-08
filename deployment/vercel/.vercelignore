@@ -6,3 +6,4 @@ __pycache__
 prepare.mjs
 init-ledger.mjs
 README.md
+generated/
