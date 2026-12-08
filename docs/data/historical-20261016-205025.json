@@ -1,0 +1,123 @@
+{
+  "id": "historical-20261016-205025",
+  "title": "CBRL",
+  "tickers": [
+    "CBRL"
+  ],
+  "status": "completed",
+  "date": "2026-10-16",
+  "execution_id": "20261016_205025",
+  "source": "Historical run",
+  "events": [
+    {
+      "id": 1,
+      "type": "tool_call",
+      "timestamp": "2026-10-16T20:50:29.941773",
+      "agent": "Quantitative Financial Analyst",
+      "agent_inferred": false,
+      "tool": "query_institutional_database",
+      "input": {
+        "ticker": "CBRL",
+        "query_type": "fundamental"
+      },
+      "result": "\n═══════════════════════════════════════════════════════════════\nFUNDAMENTAL ANALYSIS - CBRL (REAL-TIME DATA)\nData Source: Yahoo Finance | 2026-10-16 20:50\n═══════════════════════════════════════════════════════════════\n\nCOMPANY PROFILE:\nCompany: Cracker Barrel Old Country Store, Inc.\nSector: Consumer Cyclical\nMarket Cap: $1,541,647,104\n\nVALUATION METRICS:\nP/E Ratio (TTM): 49.26\nForward P/E: 31.35\nP/B Ratio: 3.22\nP/S Ratio: 0.46\nPEG Ratio: 1.56\n\nPROFITABILITY:\nGross Margins: 31.8%\nOperating Margins: 2.4%\nNet Margins: 1.0%\nROE: 6.7%\nROA: -0.0%\n\nGROWTH:\nRevenue Growth: -2.2%\nEarnings Growth: 85.1%\n\nFINANCIAL HEALTH:\nCurrent Ratio: 0.58\nDebt/Equity: 216.66\nTotal Cash: $36,535,000\nTotal Debt: $1,036,057,024\nFree Cash Flow: $43,626,876\n\nPRICE TARGETS:\nCurrent Price: $68.97\nAnalyst Target: $50.71\nUpside Potential: -26.5%\n",
+      "description": null,
+      "repeat_count": 1
+    },
+    {
+      "id": 2,
+      "type": "task_complete",
+      "timestamp": "2026-10-16T20:50:32.850264",
+      "agent": "Quantitative Financial Analyst",
+      "agent_inferred": false,
+      "tool": null,
+      "input": null,
+      "result": "═══════════════════════════════════════════════════════════════  \nFUNDAMENTAL ANALYSIS - CBRL (REAL-TIME DATA)  \nData Source: Yahoo Finance | 2026-10-16 20:50  \n═══════════════════════════════════════════════════════════════  \n\nCOMPANY PROFILE:  \nCompany: Cracker Barrel Old Country Store, Inc.  \nSector: Consumer Cyclical  \nMarket Cap: $1,541,647,104  \n\nVALUATION METRICS:  \nP/E Ratio (TTM): 49.26  \nForward P/E: 31.35  \nP/B Ratio: 3.22  \nP/S Ratio: 0.46  \nPEG Ratio: 1.56  \n\nPROFITABILITY:  \nGross Margins: 31.8%  \nOperating Margins: 2.4%  \nNet Margins: 1.0%  \nROE: 6.7%  \nROA: -0.0%  \n\nGROWTH:  \nRevenue Growth: -2.2%  \nEarnings Growth: 85.1%  \n\nFINANCIAL HEALTH:  \nCurrent Ratio: 0.58  \nDebt/Equity: 216.66  \nTotal Cash: $36,535,000  \nTotal Debt: $1,036,057,024  \nFree Cash Flow: $43,626,876  \n\nPRICE TARGETS:  \nCurrent Price: $68.97  \nAnalyst Target: $50.71  \nUpside Potential: -26.5%  \n",
+      "description": "Call the institutional database tool for ticker 'CBRL' with query_type='fundamental'.\n        Report ONLY the numbers the tool returns. If the tool returns an error or missing\n        data, state that explicitly - do not estimate or invent a value.",
+      "repeat_count": 0
+    },
+    {
+      "id": 3,
+      "type": "tool_call",
+      "timestamp": "2026-10-16T20:50:34.257602",
+      "agent": "Market Intelligence Analyst",
+      "agent_inferred": false,
+      "tool": "query_institutional_database",
+      "input": {
+        "ticker": "CBRL",
+        "query_type": "news"
+      },
+      "result": "\n═══════════════════════════════════════════════════════════════\nNEWS & SENTIMENT - CBRL (FINNHUB FALLBACK)\nyfinance's news endpoint is currently down (a Yahoo-side outage affecting\nevery ticker, not a per-symbol gap) | 2026-10-16 20:50\n═══════════════════════════════════════════════════════════════\n\nRECENT NEWS:\n\n1. Cracker Barrel Old Country Store (CBRL) Is Up 3.05% in One Week: What You Should Know\n   Publisher: Yahoo\n   Date: 2026-10-16\n   Sentiment: Neutral (score: +0.00)\n   Link: https://finnhub.io/api/news?id=07a2eb510b030154743d4f49ff82a60d76a50eed8cbc45aa5509c6b00437ca73\n\n2. Q2 Earnings Outperformers: Cracker Barrel (NASDAQ:CBRL) And The Rest Of The Sit-Down Dining Stocks\n   Publisher: Yahoo\n   Date: 2026-10-15\n   Sentiment: Neutral (score: +0.00)\n   Link: https://finnhub.io/api/news?id=8afeb8c6b44a66b3481a930ec0cf7811158753f3662f9cd2ca383c10f4e98210\n\n3. Cracker Barrel Old Country Store (CBRL) Draws Fresh Attention As A Pricey Valuation View Holds\n   Publisher: Yahoo\n   Date: 2026-10-15\n   Sentiment: Positive (score: +0.32)\n   Link: https://finnhub.io/api/news?id=ad58aedd81798b5daeba1865d8216130d0dd290193135553d4bf302935e0ce93\n\n4. Cracker Barrel: Ahead Of Its Skis With Major Rally This Year\n   Publisher: SeekingAlpha\n   Date: 2026-10-15\n   Sentiment: Positive (score: +0.42)\n   Link: https://finnhub.io/api/news?id=e7773bdaff4f34993ca19367bb3b8bcc9d0ce225d75a8c024201cff0430d5208\n\n5. CBRL vs. SHAK: Which Stock Should Value Investors Buy Now?\n   Publisher: Yahoo\n   Date: 2026-10-14\n   Sentiment: Positive (score: +0.34)\n   Link: https://finnhub.io/api/news?id=46249b30f64c5f298956b866af71bd2e862aefba330d253ede1d198ccc9ccb5f\n",
+      "description": null,
+      "repeat_count": 1
+    },
+    {
+      "id": 4,
+      "type": "task_complete",
+      "timestamp": "2026-10-16T20:50:39.979196",
+      "agent": "Market Intelligence Analyst",
+      "agent_inferred": false,
+      "tool": null,
+      "input": null,
+      "result": "Recent news for Cracker Barrel Old Country Store, Inc. (CBRL):\n\n1. **Cracker Barrel Old Country Store (CBRL) Is Up 3.05% in One Week: What You Should Know**  \n   - Publisher: Yahoo  \n   - Date: 2026-10-16  \n   - Sentiment: Neutral (score: +0.00)  \n   - [Read more](https://finnhub.io/api/news?id=07a2eb510b030154743d4f49ff82a60d76a50eed8cbc45aa5509c6b00437ca73)\n\n2. **Q2 Earnings Outperformers: Cracker Barrel (NASDAQ:CBRL) And The Rest Of The Sit-Down Dining Stocks**  \n   - Publisher: Yahoo  \n   - Date: 2026-10-15  \n   - Sentiment: Neutral (score: +0.00)  \n   - [Read more](https://finnhub.io/api/news?id=8afeb8c6b44a66b3481a930ec0cf7811158753f3662f9cd2ca383c10f4e98210)\n\n3. **Cracker Barrel Old Country Store (CBRL) Draws Fresh Attention As A Pricey Valuation View Holds**  \n   - Publisher: Yahoo  \n   - Date: 2026-10-15  \n   - Sentiment: Positive (score: +0.32)  \n   - [Read more](https://finnhub.io/api/news?id=ad58aedd81798b5daeba1865d8216130d0dd290193135553d4bf302935e0ce93)\n\n4. **Cracker Barrel: Ahead Of Its Skis With Major Rally This Year**  \n   - Publisher: SeekingAlpha  \n   - Date: 2026-10-15  \n   - Sentiment: Positive (score: +0.42)  \n   - [Read more](https://finnhub.io/api/news?id=e7773bdaff4f34993ca19367bb3b8bcc9d0ce225d75a8c024201cff0430d5208)\n\n5. **CBRL vs. SHAK: Which Stock Should Value Investors Buy Now?**  \n   - Publisher: Yahoo  \n   - Date: 2026-10-14  \n   - Sentiment: Positive (score: +0.34)  \n   - [Read more](https://finnhub.io/api/news?id=46249b30f64c5f298956b866af71bd2e862aefba330d253ede1d198ccc9ccb5f)",
+      "description": "Call the institutional database tool for ticker 'CBRL' with query_type='news'.\n        Summarize ONLY what the tool returns. If no news is available, state that explicitly.",
+      "repeat_count": 0
+    },
+    {
+      "id": 5,
+      "type": "task_complete",
+      "timestamp": "2026-10-16T20:50:43.703295",
+      "agent": "Senior Portfolio Manager",
+      "agent_inferred": false,
+      "tool": null,
+      "input": null,
+      "result": "## CBRL: Cracker Barrel Old Country Store, Inc.\n\n**Fundamental Metrics:**\n- Market Cap: $1,541,647,104  \n- P/E Ratio (TTM): 49.26  \n- Forward P/E: 31.35  \n- P/B Ratio: 3.22  \n- P/S Ratio: 0.46  \n- PEG Ratio: 1.56  \n- Gross Margins: 31.8%  \n- Operating Margins: 2.4%  \n- Net Margins: 1.0%  \n- ROE: 6.7%  \n- ROA: -0.0%  \n- Revenue Growth: -2.2%  \n- Earnings Growth: 85.1%  \n- Current Ratio: 0.58  \n- Debt/Equity: 216.66  \n- Total Cash: $36,535,000  \n- Total Debt: $1,036,057,024  \n- Free Cash Flow: $43,626,876  \n- Current Price: $68.97  \n- Analyst Target: $50.71  \n- Upside Potential: -26.5%  \n\n**Recent News Sentiment:**\n1. Neutral sentiment regarding a 3.05% increase in stock price over one week.\n2. Neutral sentiment on Q2 earnings outperforming other sit-down dining stocks.\n3. Positive sentiment on the stock's pricey valuation drawing attention.\n4. Positive sentiment regarding a major rally this year.\n5. Positive sentiment comparing CBRL favorably against SHAK for value investors.\n\n**Investment Call: SELL**  \nCracker Barrel's current valuation metrics, particularly the high P/E ratio of 49.26 and the negative upside potential of -26.5% from the analyst target price, suggest that the stock is overvalued. Additionally, the company's revenue growth is negative at -2.2%, despite a significant earnings growth of 85.1%, indicating potential volatility. The high debt-to-equity ratio of 216.66 raises concerns about financial health. Given these factors, a SELL recommendation is warranted.",
+      "description": "Using ONLY the fundamental and news data gathered in context above, produce an\n        investment report covering exactly these tickers and no others: CBRL.\n\n        Start each ticker's section with a markdown \"##\" heading containing the REAL\n        ticker symbol followed by a colon and the company",
+      "repeat_count": 0
+    }
+  ],
+  "output": "# Workflow run\n\n## Status\ncompleted\n\n## Execution ID\n20261016_205025\n\n## Summary\n```json\n{\n  \"execution\": {\n    \"execution_id\": \"20261016_205025\",\n    \"analysis_date\": \"2026-10-16 20:50:43\",\n    \"input_file\": null,\n    \"tickers\": [\n      \"CBRL\"\n    ],\n    \"output_files\": [\n      \"output/alpha_investment_report_20261016_205025.md\"\n    ],\n    \"agent_count\": 4,\n    \"task_count\": 3,\n    \"model\": \"gpt-4o-mini\",\n    \"prompt_version\": \"v2\",\n    \"elapsed_seconds\": 16.1,\n    \"tool_calls_made\": 2,\n    \"trace_file\": \"output/traces/trace_20261016_205025.json\",\n    \"ticker_grounding_rate\": 1.0,\n    \"numeric_grounding_rate\": 1.0,\n    \"ungrounded_tickers\": [],\n    \"grounding_retried\": false,\n    \"grounding_passed\": true,\n    \"thesis_consistency_rate\": 1.0,\n    \"inconsistent_tickers\": [],\n    \"thesis_passed\": true,\n    \"trajectory_severity\": \"ok\",\n    \"trajectory_passed\": true,\n    \"repeated_call_tickers\": [],\n    \"total_tool_calls_in_trajectory\": 2,\n    \"total_tokens\": 58176,\n    \"prompt_tokens\": 49276,\n    \"cached_prompt_tokens\": 12288,\n    \"completion_tokens\": 8900,\n    \"successful_requests\": 36,\n    \"estimated_cost_usd\": 0.011809799999999999\n  },\n  \"evaluations\": {\n    \"grounding\": {\n      \"reported_tickers\": [\n        \"CBRL\"\n      ],\n      \"traced_tickers\": [\n        \"CBRL\"\n      ],\n      \"ungrounded_tickers\": [],\n      \"used_fallback_parsing\": false,\n      \"ticker_grounding_rate\": 1.0,\n      \"numeric_grounding_rate\": 1.0,\n      \"per_ticker\": [\n        {\n          \"ticker\": \"CBRL\",\n          \"in_trace\": true,\n          \"claimed_numbers\": [\n            -26.5,\n            -2.2,\n            -0.0,\n            0.46,\n            0.58,\n            1.0,\n            1.56,\n            2.0,\n            2.4,\n            3.0,\n            3.05,\n            3.22,\n            4.0,\n            5.0,\n            6.7,\n            31.35,\n            31.8,\n            49.26,\n            50.71,\n            68.97,\n            85.1,\n            216.66,\n            36535000.0,\n            43626876.0,\n            1036057024.0,\n            1541647104.0\n          ],\n          \"unverified_numbers\": []\n        }\n      ]\n    },\n    \"thesis\": {\n      \"per_ticker\": [\n        {\n          \"ticker\": \"CBRL\",\n          \"applicable\": true,\n          \"call\": \"SELL\",\n          \"fundamental_score\": -1.0,\n          \"signals\": [\n            [\n              \"Revenue Growth\",\n              \"-2.2%\",\n              -1.0\n            ],\n            [\n              \"Earnings Growth\",\n              \"85.1%\",\n              1.0\n            ],\n            [\n              \"Upside Potential\",\n              \"-26.5%\",\n              -1.5\n            ],\n            [\n              \"Net Margin\",\n              \"1.0%\",\n              1.0\n            ],\n            [\n              \"Operating Margin\",\n              \"2.4%\",\n              0.75\n            ],\n            [\n              \"Current Ratio\",\n              0.58,\n              -0.5\n            ],\n            [\n              \"Debt/Equity\",\n              216.66,\n              -0.75\n            ]\n          ],\n          \"consistent\": true,\n          \"reason\": null\n        }\n      ],\n      \"inconsistent_tickers\": [],\n      \"thesis_consistency_rate\": 1.0\n    },\n    \"trajectory\": {\n      \"segments\": [\n        {\n          \"agent\": \"Quantitative Financial Analyst\",\n          \"ticker\": \"CBRL\",\n          \"tool_call_count\": 1,\n          \"completed\": true,\n          \"severity\": \"ok\",\n          \"violations\": []\n        },\n        {\n          \"agent\": \"Market Intelligence Analyst\",\n          \"ticker\": \"CBRL\",\n          \"tool_call_count\": 1,\n          \"completed\": true,\n          \"severity\": \"ok\",\n          \"violations\": []\n        },\n        {\n          \"agent\": \"Senior Portfolio Manager\",\n          \"ticker\": null,\n          \"tool_call_count\": 0,\n          \"completed\": true,\n          \"severity\": \"ok\",\n          \"violations\": []\n        }\n      ],\n      \"repeated_call_tickers\": [],\n      \"total_tool_calls\": 2,\n      \"total_tasks\": 3,\n      \"severity\": \"ok\",\n      \"trajectory_passed\": true\n    },\n    \"data_health\": {\n      \"timestamp\": \"2026-10-17T03:50:27.665502+00:00\",\n      \"canary_ticker\": \"AAPL\",\n      \"sources\": {\n        \"yfinance_fundamentals\": {\n          \"status\": \"ok\",\n          \"detail\": \"real fundamentals returned\"\n        },\n        \"yfinance_news\": {\n          \"status\": \"fail\",\n          \"detail\": \"0 articles for a canary ticker that should always have news\"\n        },\n        \"yfinance_market\": {\n          \"status\": \"ok\",\n          \"detail\": \"price history returned\"\n        },\n        \"sec_edgar_fundamentals\": {\n          \"status\": \"ok\",\n          \"detail\": \"real XBRL filings data returned\"\n        },\n        \"finnhub_quote\": {\n          \"status\": \"ok\",\n          \"detail\": \"real quote returned\"\n        },\n        \"finnhub_news\": {\n          \"status\": \"ok\",\n          \"detail\": \"5 articles returned\"\n        }\n      },\n      \"coverage\": {\n        \"fundamentals\": {\n          \"status\": \"ok\",\n          \"via\": \"primary\",\n          \"primary_detail\": \"real fundamentals returned\"\n        },\n        \"news\": {\n          \"status\": \"degraded\",\n          \"via\": \"fallback\",\n          \"primary_detail\": \"0 articles for a canary ticker that should always have news\",\n          \"fallback_detail\": \"5 articles returned\"\n        },\n        \"market\": {\n          \"status\": \"ok\",\n          \"via\": \"primary\",\n          \"primary_detail\": \"price history returned\"\n        }\n      },\n      \"overall\": \"degraded\"\n    }\n  }\n}\n```\n",
+  "report": "## CBRL: Cracker Barrel Old Country Store, Inc.\n\n**Fundamental Metrics:**\n- Market Cap: $1,541,647,104  \n- P/E Ratio (TTM): 49.26  \n- Forward P/E: 31.35  \n- P/B Ratio: 3.22  \n- P/S Ratio: 0.46  \n- PEG Ratio: 1.56  \n- Gross Margins: 31.8%  \n- Operating Margins: 2.4%  \n- Net Margins: 1.0%  \n- ROE: 6.7%  \n- ROA: -0.0%  \n- Revenue Growth: -2.2%  \n- Earnings Growth: 85.1%  \n- Current Ratio: 0.58  \n- Debt/Equity: 216.66  \n- Total Cash: $36,535,000  \n- Total Debt: $1,036,057,024  \n- Free Cash Flow: $43,626,876  \n- Current Price: $68.97  \n- Analyst Target: $50.71  \n- Upside Potential: -26.5%  \n\n**Recent News Sentiment:**\n1. Neutral sentiment regarding a 3.05% increase in stock price over one week.\n2. Neutral sentiment on Q2 earnings outperforming other sit-down dining stocks.\n3. Positive sentiment on the stock's pricey valuation drawing attention.\n4. Positive sentiment regarding a major rally this year.\n5. Positive sentiment comparing CBRL favorably against SHAK for value investors.\n\n**Investment Call: SELL**  \nCracker Barrel's current valuation metrics, particularly the high P/E ratio of 49.26 and the negative upside potential of -26.5% from the analyst target price, suggest that the stock is overvalued. Additionally, the company's revenue growth is negative at -2.2%, despite a significant earnings growth of 85.1%, indicating potential volatility. The high debt-to-equity ratio of 216.66 raises concerns about financial health. Given these factors, a SELL recommendation is warranted.\n",
+  "findings": [
+    {
+      "evaluation": "data_health",
+      "text": "yfinance_fundamentals: ok — real fundamentals returned"
+    },
+    {
+      "evaluation": "data_health",
+      "text": "yfinance_news: fail — 0 articles for a canary ticker that should always have news"
+    },
+    {
+      "evaluation": "data_health",
+      "text": "yfinance_market: ok — price history returned"
+    },
+    {
+      "evaluation": "data_health",
+      "text": "sec_edgar_fundamentals: ok — real XBRL filings data returned"
+    },
+    {
+      "evaluation": "data_health",
+      "text": "finnhub_quote: ok — real quote returned"
+    },
+    {
+      "evaluation": "data_health",
+      "text": "finnhub_news: ok — 5 articles returned"
+    },
+    {
+      "evaluation": "grounding",
+      "text": "Ticker grounding rate: 1.0"
+    },
+    {
+      "evaluation": "grounding",
+      "text": "Numeric grounding rate: 1.0"
+    },
+    {
+      "evaluation": "thesis",
+      "text": "Thesis consistency rate: 1.0"
+    },
+    {
+      "evaluation": "trajectory",
+      "text": "Trajectory severity: ok"
+    }
+  ]
+}

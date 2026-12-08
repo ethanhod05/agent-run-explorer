@@ -1,0 +1,121 @@
+[
+  {
+    "id": "alpha-analyst-memory-search-violation",
+    "title": "AAPL",
+    "tickers": [
+      "AAPL"
+    ],
+    "status": "evaluation_failed",
+    "date": "2026-10-16",
+    "execution_id": "20261016_000827",
+    "source": "Recorded incident"
+  },
+  {
+    "id": "historical-20261016-002945",
+    "title": "IONQ",
+    "tickers": [
+      "IONQ"
+    ],
+    "status": "completed",
+    "date": "2026-10-16",
+    "execution_id": "20261016_002945",
+    "source": "Historical run"
+  },
+  {
+    "id": "historical-20261016-003103",
+    "title": "IONQ",
+    "tickers": [
+      "IONQ"
+    ],
+    "status": "completed",
+    "date": "2026-10-16",
+    "execution_id": "20261016_003103",
+    "source": "Historical run"
+  },
+  {
+    "id": "historical-20261016-003236",
+    "title": "AGFY, UEIC, ASTS, MDXG, RKLB",
+    "tickers": [
+      "AGFY",
+      "UEIC",
+      "ASTS",
+      "MDXG",
+      "RKLB"
+    ],
+    "status": "completed",
+    "date": "2026-10-16",
+    "execution_id": "20261016_003236",
+    "source": "Historical run"
+  },
+  {
+    "id": "historical-20261016-205025",
+    "title": "CBRL",
+    "tickers": [
+      "CBRL"
+    ],
+    "status": "completed",
+    "date": "2026-10-16",
+    "execution_id": "20261016_205025",
+    "source": "Historical run"
+  },
+  {
+    "id": "historical-20261110-121920",
+    "title": "SMLR, HROW, AGFY, VERX, MDXG",
+    "tickers": [
+      "SMLR",
+      "HROW",
+      "AGFY",
+      "VERX",
+      "MDXG"
+    ],
+    "status": "completed",
+    "date": "2026-11-10",
+    "execution_id": "20261110_121920",
+    "source": "Historical run"
+  },
+  {
+    "id": "historical-20261110-122332",
+    "title": "NVDA",
+    "tickers": [
+      "NVDA"
+    ],
+    "status": "completed",
+    "date": "2026-11-10",
+    "execution_id": "20261110_122332",
+    "source": "Historical run"
+  },
+  {
+    "id": "FPS",
+    "title": "Forgent Power Solutions",
+    "tickers": [
+      "FPS"
+    ],
+    "status": "completed",
+    "date": "2026-11-12",
+    "execution_id": "20261112_114027",
+    "source": "Historical run"
+  },
+  {
+    "id": "HROW",
+    "title": "HROW repeated lookup",
+    "tickers": [
+      "SMLR",
+      "HROW"
+    ],
+    "status": "evaluation_failed",
+    "date": "2026-10-01",
+    "execution_id": "20261001_142145",
+    "source": "Recorded incident"
+  },
+  {
+    "id": "SMLR",
+    "title": "SMLR startup failure",
+    "tickers": [
+      "SMLR"
+    ],
+    "status": "execution_failed",
+    "date": "2026-11-17",
+    "execution_id": null,
+    "source": "Recorded live attempt"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "id": "SMLR",
+  "title": "SMLR startup failure",
+  "tickers": [
+    "SMLR"
+  ],
+  "status": "execution_failed",
+  "date": "2026-11-17",
+  "execution_id": null,
+  "source": "Recorded live attempt",
+  "events": [],
+  "output": "# Workflow run\n\n## Status\nexecution_failed\n\n## Execution ID\nnot created\n\n## Summary\n```json\n{\n  \"error\": \"framework exited nonzero\",\n  \"returncode\": 1,\n  \"stderr\": \"Traceback (most recent call last):\\n  File \\\"[redacted path]\\\", line 18, in <module>\\n    from dotenv import load_dotenv\\nModuleNotFoundError: No module named 'dotenv'\\n\"\n}\n```\n",
+  "report": null,
+  "findings": []
+}
