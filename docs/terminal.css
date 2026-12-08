@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+body:has(.research-terminal) {
+  background: radial-gradient(ellipse at 20% 20%, #241f42, transparent 55%), #0f0c1d;
+}
+.research-terminal {
+  --panel: #1a1730;
+  --line: #4a4470;
+  --accent: #ffd24d;
+  --muted: #aaa5d1;
+  color: #e8e6f5;
+  font: 22px/1.2 VT323, monospace;
+  max-width: 960px;
+}
+.research-terminal .route-heading { text-align: center; }
+.research-terminal .route-heading h1, .research-terminal h2 {
+  color: var(--accent);
+  font: 400 clamp(12px, 2vw, 18px)/1.6 'Press Start 2P', monospace;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.research-terminal .route-heading h1 { font-size: clamp(18px, 4vw, 32px); }
+.research-terminal .route-heading p { font: inherit; }
+.research-terminal .quest-controls, .research-terminal .run-inspector,
+.research-terminal .live-market, .research-terminal .live-report, .research-terminal .live-findings {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  padding: clamp(14px, 3vw, 24px);
+  margin: 0 0 16px;
+  max-width: none;
+}
+.research-terminal [hidden] { display: none; }
+.research-terminal .ticker-form { display: grid; padding: 0; border: 0; }
+.research-terminal .ticker-form input { width: 100%; background: #0f0c1d; color: #e8e6f5; border: 2px solid var(--line); }
+.research-terminal .ticker-form input, .research-terminal button { font: inherit; }
+.research-terminal .ticker-form button[type=submit] {
+  background: #ffd24d;
+  border: 2px solid #ffe492;
+  color: #17132a;
+  min-height: 48px;
+  font: 400 15px 'Press Start 2P', monospace;
+}
+.research-terminal .ticker-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); }
+.research-terminal .ticker-ideas button { color: #e8e6f5; background: #28234b; border: 1px solid #8b84c4; padding: 3px 12px; }
+.research-terminal .ticker-ideas button:hover { border-color: #ffd24d; color: #ffd24d; }
+.research-terminal .ticker-form button:disabled { opacity: .55; }
+.research-terminal .inspection-office { image-rendering: pixelated; }

@@ -17,17 +17,30 @@ function activeRun(value) {
 export function mountLive(container, runId) {
   const endpoint = [...document.querySelectorAll('meta[name="research-api"]')]
     .map(meta => meta.content.trim()).filter(Boolean).pop()?.replace(/\/$/, '');
+  container.closest("main").classList.add("research-terminal");
   container.innerHTML = `
+    <section class="quest-controls"><h2>&gt; NEW QUEST</h2>
     <form class="ticker-form"><label for="research-ticker">Ticker symbol</label>
-      <input id="research-ticker" name="ticker" placeholder="HROW" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      <button type="submit">Start research</button>
+      <input id="research-ticker" name="ticker" placeholder="Enter a ticker" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="ticker-ideas" aria-label="Common ticker examples"><span>Try</span>
+        <button type="button" data-symbol="AAPL">AAPL</button><button type="button" data-symbol="MSFT">MSFT</button>
+        <button type="button" data-symbol="NVDA">NVDA</button><button type="button" data-symbol="AMZN">AMZN</button>
+        <button type="button" data-symbol="TSLA">TSLA</button>
+      </div>
+      <button type="submit" aria-label="Start research">ANALYZE!</button>
     </form>
     <p class="live-status" role="status" aria-label="Research status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
-    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><div class="report-body"></div></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
+    </section><div class="live-market" hidden></div><div class="live-inspector"></div><section class="live-report" hidden><h2>&gt; QUEST REPORT</h2><div class="report-body"></div></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
   const form = container.querySelector('form');
   const ticker = form.elements.ticker;
-  const start = form.querySelector('button');
+  const start = form.querySelector('[type=submit]');
+  const examples = [...form.querySelectorAll('[data-symbol]')];
+  for (const button of examples) button.addEventListener('click', () => {
+    ticker.value = button.dataset.symbol;
+    ticker.focus();
+  });
+  const market = container.querySelector('.live-market');
   const status = container.querySelector('[role=status]');
   const stage = container.querySelector('.live-inspector');
   const report = container.querySelector('.live-report');
@@ -35,7 +48,7 @@ export function mountLive(container, runId) {
   let inspector, record, timer, clearPanels;
   let cached = false;
   const message = text => { status.textContent = text; };
-  const lock = enabled => { start.disabled = enabled; ticker.disabled = enabled; };
+  const lock = enabled => { start.disabled = enabled; ticker.disabled = enabled; examples.forEach(button => { button.disabled = enabled; }); };
   async function request(path, options) {
     const response = await fetch(endpoint + path, {...options, signal:abort.signal, cache:'no-store'});
     if (!response.ok) {
@@ -68,9 +81,10 @@ export function mountLive(container, runId) {
     message(prefix + outcome);
     const text = record.report;
     report.hidden = !text;
+    market.hidden = !text;
     report.querySelector("details.evidence")?.remove();
     clearPanels?.();
-    if (text) {report.append(newsSources(record)); clearPanels = mountResearchPanels(report, record); }
+    if (text) {report.append(newsSources(record)); clearPanels = mountResearchPanels(report, record, market); }
     const body = report.querySelector('.report-body');
     body.replaceChildren();
     for (const line of (text || '').split(/\r?\n/)) {
@@ -136,7 +150,7 @@ export function mountLive(container, runId) {
     const symbol = ticker.value.trim().toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9.-]{0,11}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
     container.querySelector('.live-findings').hidden = true;
-    lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true;
+    lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true; market.hidden = true;
     try {
       const raw = await request('/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:symbol})});
       activeRun(raw.id);
@@ -149,11 +163,12 @@ export function mountLive(container, runId) {
       if (!abort.signal.aborted) { lock(false); message(error.message); }
     }
   });
+  inspector = mountInspector(stage, {live:true,status:"idle",events:[]});
   if (!endpoint) { lock(true); message('Live research is offline. Both saved cases are available below.'); }
   else {
     const prior = runId || activeRun();
     if (prior) void resume(prior);
     else message('Request one ticker. Completed research for today is reused.');
   }
-  return () => { abort.abort(); clearPanels?.(); clearTimeout(timer); inspector?.destroy(); };
+  return () => { container.closest("main")?.classList.remove("research-terminal"); abort.abort(); clearPanels?.(); clearTimeout(timer); inspector?.destroy(); };
 }

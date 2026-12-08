@@ -113,7 +113,7 @@ export function mountInspector(container, record) {
   const office = mountOffice(scene,openDelivery);
   const delivery = action('Inspect delivered task',openDelivery);
   transport.append(delivery);
-  root.append(node('h2',live ? 'Live office' : 'Office replay'),source,scene,empty,announcement,controls,shortcuts,finding,browse,detail);
+  root.append(node('h2',live ? 'THE OFFICE' : 'Office replay'),source,scene,empty,announcement,controls,shortcuts,finding,browse,detail);
 
   function stopPlayback() {
     clearInterval(timer);
@@ -155,7 +155,7 @@ export function mountInspector(container, record) {
     const event = events[index];
     source.textContent = [record.source || (live ? 'Live run' : 'Recorded run'),record.date,record.execution_id || record.id].filter(Boolean).join(' · ');
     empty.hidden = Boolean(event);
-    empty.textContent = live && record.status === 'running' ? 'Waiting for the first event.' : 'No events were recorded.';
+    empty.textContent = live && record.status === 'running' ? 'Waiting for the first event.' : record.status === 'idle' ? 'Enter a ticker to send the team on a quest.' : 'No events were recorded.';
     controls.hidden = browse.hidden = detail.hidden = !event;
     if (redrawEvidence) office.draw(event,animate);
     if (!event) return;
