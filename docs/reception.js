@@ -1,3 +1,4 @@
+import {newsSources} from './news.js';
 import { mountDesk } from './office-art.js';
 
 const main = document.querySelector('#main');
@@ -80,6 +81,7 @@ function renderCase(container,record,mountInspector) {
   view.append(stage);
   container.append(view);
   const inspector = mountInspector(stage,record);
+  container.append(newsSources(record));
   if (record.report) container.append(evidence('Full recorded report',record.report));
   container.append(evidence('Saved workflow output',record.output,!record.events.length));
   container.append(link('Browse all saved records →','#records','archive-link'));

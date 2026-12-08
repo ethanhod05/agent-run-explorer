@@ -1,3 +1,4 @@
+import {newsSources} from './news.js';
 import { mountInspector } from './inspector.js';
 
 const resumeKey = 'research-office-active-run';
@@ -77,6 +78,8 @@ export function mountLive(container, runId) {
     message(prefix + outcome);
     const text = record.report;
     report.hidden = !text;
+    report.querySelector("details.evidence")?.remove();
+    if (text) report.append(newsSources(record));
     const body = report.querySelector('.report-body');
     body.replaceChildren();
     for (const line of (text || '').split(/\r?\n/)) {
