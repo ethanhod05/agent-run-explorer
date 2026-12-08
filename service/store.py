@@ -26,6 +26,9 @@ class Store:
                     id TEXT PRIMARY KEY, ticker TEXT NOT NULL, date TEXT NOT NULL,
                     status TEXT NOT NULL, report TEXT, error TEXT, execution_id TEXT
                 );
+                CREATE TABLE IF NOT EXISTS requested_symbols (
+                    run_id TEXT PRIMARY KEY REFERENCES runs(id), symbol TEXT NOT NULL
+                );
                 CREATE INDEX IF NOT EXISTS daily_runs ON runs(date,ticker,status);
                 CREATE UNIQUE INDEX IF NOT EXISTS one_worker ON runs(status) WHERE status='running';
                 CREATE TABLE IF NOT EXISTS evaluations (
@@ -60,19 +63,24 @@ class Store:
                            ("The research worker restarted before completion.",))
             yield
 
-    def reserve(self, ticker, day):
+    def reserve(self, ticker, day, check_only=False, requested=None):
         with self.connection(write=True) as db:
-            existing = db.execute("SELECT * FROM runs WHERE ticker=? AND date=? "
-                                  "AND status IN ('running','completed','evaluation_failed')", (ticker, day)).fetchone()
+            existing = db.execute("SELECT runs.* FROM runs LEFT JOIN requested_symbols ON runs.id=run_id "
+                                  "WHERE (ticker=? OR requested_symbols.symbol=?) AND date=? "
+                                  "AND status IN ('running','completed','evaluation_failed')", (ticker, requested or ticker, day)).fetchone()
             if existing:
                 return dict(existing), False
             if db.execute("SELECT 1 FROM runs WHERE status='running'").fetchone():
                 raise AdmissionError(409, "The team is busy with another analysis.")
             if db.execute("SELECT COUNT(*) FROM runs WHERE date=?", (day,)).fetchone()[0] >= 10:
                 raise AdmissionError(429, "The daily research allowance is full. It renews at 00:00 UTC.")
+            if check_only:
+                return None, False
             rid = uuid4().hex
             db.execute("INSERT INTO runs (id,ticker,date,status) VALUES (?,?,?,'running')",
                        (rid, ticker, day))
+            if requested and requested != ticker:
+                db.execute("INSERT INTO requested_symbols VALUES (?,?)", (rid, requested))
             return {"id": rid, "ticker": ticker, "date": day, "status": "running"}, True
 
     def set_execution_id(self, rid, execution_id):

@@ -13,7 +13,6 @@ Set the Vercel project root to this directory and select the Other framework pre
 | --- | --- |
 | `LIVE_API_ORIGIN` | Stable HTTPS origin of the Vercel API, without a trailing slash |
 | `LIVE_FRONTEND_ORIGIN` | Exact HTTPS origin of the GitHub Pages site, without its repository path |
-| `LIVE_TICKERS` | Comma-separated supported symbols |
 | `LIVE_SNAPSHOT_ID` | Snapshot ID from step 3 |
 | `LIVE_CALLBACK_SECRET` | Random secret with at least 32 characters, used to sign run-specific callbacks |
 | `OPENAI_API_KEY` | Server-side model credential |
@@ -22,6 +21,8 @@ Set the Vercel project root to this directory and select the Other framework pre
 | `LIVE_ENABLED` | Set to `1` to accept new requests |
 
 5. Deploy production and verify preflight from the Pages origin. Send an unsupported symbol first. It should return 422 without consuming a slot. Once a paid run is authorized, submit one supported ticker, disconnect, reconnect by ID, verify its events and terminal brief, then submit the same ticker on the same UTC day to see the cached ID. Changing production environment variables requires a redeploy.
+
+The public `GET /market/history?ticker=FPS&period=1mo` endpoint reads Yahoo Finance closing prices without starting a worker. Fresh admissions check the provider's symbol and equity instrument type. Same-day reuse precedes that lookup.
 
 ## Storage and recovery
 

@@ -4,7 +4,7 @@ import handler from './api/research.mjs';
 import {research} from './core.mjs';
 import {ledgerKey, storage} from './storage.mjs';
 
-function fixture() {
+function fixture(validateEquity = async ticker => ticker) {
   let time = Date.parse('2026-12-07T23:58:00Z');
   const calls = [];
   const records = new Map([[ledgerKey, {tag: 1, data: {version: 1, day: '', rows: [], active: null}}]]);
@@ -17,7 +17,7 @@ function fixture() {
       return true;
     }
   };
-  const api = research({store, now: () => time, launch: async run => calls.push(run.id)});
+  const api = research({store, validateEquity, now: () => time, launch: async run => calls.push(run.id)});
   return {api, calls, store, advance: ms => {time += ms;}};
 }
 
@@ -66,7 +66,7 @@ test('failed starts count against the daily budget; midnight preserves global ex
 test('an unconfirmed dispatch holds its slot until sandbox expiry and never relaunches on reconnect', async () => {
   const {store, api} = fixture();
   const time = Date.parse('2026-12-07T23:58:00Z');
-  const uncertain = research({store, now: () => time, launch: async () => { throw Error('lost response'); }});
+  const uncertain = research({store, validateEquity: async ticker => ticker, now: () => time, launch: async () => { throw Error('lost response'); }});
   await assert.rejects(uncertain.reserve('ABC'), {code: 503});
   assert.equal((await api.reserve('ABC')).fresh, false);
   await assert.rejects(api.reserve('DEF'), {code: 409});
@@ -112,4 +112,21 @@ test('a weak or missing ETag can never turn a conditional write into an uncondit
   for (const tag of [undefined, null, '', '  ', 'W/"compressed-tag"']) {
     await assert.rejects(storage.replace(ledgerKey, tag, {}), /no strong ETag/);
   }
+});
+
+test('provider failure spends no slot and cached aliases reopen during an outage', async () => {
+  let offline = true;
+  const {api, calls, store} = fixture(async ticker => {
+    if (offline) throw Object.assign(Error('offline'), {code: 503});
+    return ticker.replace('.', '-');
+  });
+  await assert.rejects(api.reserve('BRK.B'), {code: 503});
+  assert.equal((await store.read(ledgerKey)).data.rows.length, 0);
+  offline = false;
+  const {run} = await api.reserve('BRK.B');
+  assert.equal(run.ticker, 'BRK-B');
+  await api.update(run.id, {status: 'completed', report: 'brief'});
+  offline = true;
+  for (const ticker of ['BRK.B', 'BRK-B']) assert.equal((await api.reserve(ticker)).run.id, run.id);
+  assert.equal(calls.length, 1);
 });

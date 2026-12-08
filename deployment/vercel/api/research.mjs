@@ -4,7 +4,7 @@ const {Sandbox} = sdk;
 import {HttpError, research, runtimeMs} from '../core.mjs';
 import {storage} from '../storage.mjs';
 
-const symbol = /^[A-Z]{1,5}(?:[.-][A-Z])?$/;
+import {equitySymbol, validateEquity, history} from '../market.mjs';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const env = process.env;
 const denied = () => new HttpError(503, 'Live research is temporarily unavailable.');
@@ -32,7 +32,7 @@ async function launch(run) {
     }});
 }
 
-const runs = research({store: storage, launch});
+const runs = research({store: storage, launch, validateEquity});
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Vary', 'Origin');
@@ -47,6 +47,9 @@ export default async function handler(req, res) {
     }
     if (req.method === 'OPTIONS') return res.status(204).end();
     const {runId, action, after = '0'} = req.query;
+    if (req.method === 'GET' && action === 'history' && !runId) {
+      return res.status(200).json(await history(req.query.ticker, req.query.period));
+    }
     if (runId && (typeof runId !== 'string' || !uuid.test(runId))) throw new HttpError(404, 'Unknown research run.');
     if (req.method === 'POST' && action === 'update' && runId) {
       const expected = Buffer.from('Bearer ' + callbackToken(runId));
@@ -61,19 +64,14 @@ export default async function handler(req, res) {
       return res.status(204).end();
     }
     if (req.method === 'POST' && !runId && !action) {
-      const raw = req.body?.ticker;
-      const ticker = typeof raw === 'string' && raw.trim().toUpperCase();
-      if (!ticker || !/^[\x20-\x7e]{1,12}$/.test(raw) || !symbol.test(ticker) || Object.keys(req.body).length !== 1) {
-        throw new HttpError(422, 'Enter one supported ticker symbol.');
-      }
-      const tickers = (env.LIVE_TICKERS || '').split(',').map(s => s.trim().toUpperCase());
+      const ticker = equitySymbol(req.body?.ticker);
+      if (Object.keys(req.body).length !== 1) throw new HttpError(422, 'Enter one equity ticker.');
       if (env.LIVE_ENABLED !== '1' || !env.OPENAI_API_KEY || !env.LIVE_SNAPSHOT_ID || !allowed ||
-          !origin(env.LIVE_API_ORIGIN) || !tickers.every(t => symbol.test(t))) throw denied();
+          !origin(env.LIVE_API_ORIGIN)) throw denied();
       callbackToken('ready');
-      if (!tickers.includes(ticker)) throw new HttpError(422, 'This ticker is outside the supported research universe.');
       const {run} = await runs.reserve(ticker);
       const {id, date, status} = run;
-      return res.status(200).json({id, ticker, date, status, cached: ['completed', 'evaluation_failed'].includes(status)});
+      return res.status(200).json({id, ticker: run.ticker, date, status, cached: ['completed', 'evaluation_failed'].includes(status)});
     }
     if (req.method === 'GET' && runId && (!action || action === 'events')) {
       if (typeof after !== 'string' || !/^\d{1,12}$/.test(after)) throw new HttpError(422, 'Invalid event cursor.');

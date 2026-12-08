@@ -11,10 +11,11 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
+from service.market import validate_equity
 from service.store import AdmissionError, Store
 from service.worker import Interrupted, ProcessWorker, verify_framework
 
-SYMBOL = re.compile(r"[A-Z]{1,5}(?:[.-][A-Z])?")
+SYMBOL = re.compile(r"[A-Z0-9]{1,8}(?:[.-][A-Z0-9]{1,4})?")
 DEVELOPMENT = "http://localhost:8000"
 
 
@@ -32,21 +33,20 @@ def production_origin(value):
     return None
 
 
-def create_app(store=None, runner=None, tickers=None, today=None):
+def create_app(store=None, runner=None, lookup=validate_equity, today=None):
     configured_origin = production_origin(os.getenv("LIVE_FRONTEND_ORIGIN", ""))
     today = today or (lambda: datetime.now(timezone.utc).date())
 
     @asynccontextmanager
     async def lifespan(app):
-        nonlocal store, runner, tickers
+        nonlocal store, runner
         if store is None:
             directory = os.getenv("LIVE_DATA_DIR", "")
             store = Store(directory or Path.home() / ".local/share/agent-run-explorer")
             repo = Path(os.getenv("LIVE_FRAMEWORK_REPO", ""))
-            tickers = {s.strip().upper() for s in os.getenv("LIVE_TICKERS", "").split(",") if s.strip()}
             if (os.getenv("LIVE_ENABLED") == "1" and os.getenv("OPENAI_API_KEY")
                     and Path(directory).is_absolute() and configured_origin and repo.is_absolute()
-                    and tickers and all(SYMBOL.fullmatch(s) for s in tickers) and verify_framework(repo)):
+                    and verify_framework(repo)):
                 runner = ProcessWorker(store.directory, repo)
         with store.supervisor(), ThreadPoolExecutor(max_workers=1) as pool:
             app.state.pool = pool
@@ -75,14 +75,15 @@ def create_app(store=None, runner=None, tickers=None, today=None):
         if request.headers.get("origin") and request.headers["origin"] not in origins:
             raise HTTPException(403, "Origin is unavailable for live research.")
         symbol = submission.ticker.strip().upper()
-        if not submission.ticker.isascii() or not SYMBOL.fullmatch(symbol):
+        if not submission.ticker.isascii() or not submission.ticker.isprintable() or not SYMBOL.fullmatch(symbol):
             raise HTTPException(422, "Enter one supported ticker symbol.")
         if runner is None:
             raise HTTPException(503, "Live research is currently unavailable.")
-        if symbol not in tickers:
-            raise HTTPException(422, "This ticker is outside the supported research universe.")
         try:
-            run, fresh = store.reserve(symbol, today().isoformat())
+            run, fresh = store.reserve(symbol, today().isoformat(), check_only=True)
+            if run is None:
+                canonical = lookup(symbol)
+                run, fresh = store.reserve(canonical, today().isoformat(), requested=symbol)
         except AdmissionError as exc:
             raise HTTPException(exc.code, str(exc)) from exc
         if fresh:

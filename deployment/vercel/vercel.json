@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {"api/research.mjs": {"maxDuration": 60}},
   "rewrites": [
+    {"source": "/market/history", "destination": "/api/research?action=history"},
     {"source": "/runs", "destination": "/api/research"},
     {"source": "/runs/:id/events", "destination": "/api/research?runId=:id&action=events"},
     {"source": "/runs/:id", "destination": "/api/research?runId=:id"},

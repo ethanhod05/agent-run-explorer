@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 from service.app import create_app
 from service.public import final_evaluations, public_event
-from service.store import Store
+from service.store import AdmissionError, Store
 from service.worker import Interrupted, ProcessWorker, run_child
 
 
@@ -42,7 +42,14 @@ class LiveServiceTests(unittest.TestCase):
             self.store.record(run["id"], {"type": "task_complete", "raw_output": "research done"})
             return "Real fixture report", "fixture-execution", *final_evaluations({"thesis_passed": self.passed})
 
-        app = create_app(self.store, crew, {"FPS", "HROW"}, lambda: self.today)
+        self.lookup_offline = False
+        def lookup(ticker):
+            if self.lookup_offline:
+                raise AdmissionError(503, "Provider unavailable")
+            if ticker == "ZZZZ":
+                raise AdmissionError(422, "Unknown equity")
+            return ticker
+        app = create_app(self.store, crew, lookup, lambda: self.today)
         self.client = self.enterContext(TestClient(app))
         self.addCleanup(self.release.set)
 
@@ -89,6 +96,18 @@ class LiveServiceTests(unittest.TestCase):
         self.assertEqual(cache["id"], run["id"])
         self.assertEqual(self.calls, 1)
 
+    def test_new_ticker_and_cached_reuse_during_outage(self):
+        self.lookup_offline = True
+        self.assertEqual(self.post("MSFT").status_code, 503)
+        with self.store.connection() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM runs").fetchone()[0], 0)
+        self.lookup_offline = False
+        self.release.set()
+        run = self.finished(self.post("MSFT").json()["id"])
+        self.lookup_offline = True
+        self.assertEqual(self.post("MSFT").json()["id"], run["id"])
+        self.assertEqual(self.calls, 1)
+
     def test_global_slot_across_midnight(self):
         with ThreadPoolExecutor(2) as pool:
             results = list(pool.map(self.post, ["FPS", "HROW"]))
@@ -118,7 +137,7 @@ class LiveServiceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = Store(Path(directory))
             orphan, _ = store.reserve("FPS", str(self.today))
-            with TestClient(create_app(store, None, set(), lambda: self.today)) as client:
+            with TestClient(create_app(store, today=lambda: self.today)) as client:
                 self.assertEqual(client.get("/runs/" + orphan["id"]).json()["status"], "interrupted")
                 self.assertEqual(client.post("/runs", json={"ticker": "FPS"}).status_code, 503)
             for _ in range(9):

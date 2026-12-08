@@ -13,7 +13,7 @@ const blank = run => ({
   events: [], findings: [], report: null, execution_id: null
 });
 
-export function research({store, launch, now = Date.now}) {
+export function research({store, launch, validateEquity, now = Date.now}) {
   async function inspect(id, fallback) {
     const saved = await store.read(runKey(id));
     if (!saved && !fallback) {
@@ -39,13 +39,15 @@ export function research({store, launch, now = Date.now}) {
   }
 
   async function reserve(ticker) {
+    const requested = ticker;
+    let validated = false;
     for (let attempt = 0; attempt < 12; attempt++) {
       const saved = await store.read(ledgerKey);
       if (!saved || saved.data.version !== 1) throw busy();
       const day = new Date(now()).toISOString().slice(0, 10);
       const {active} = saved.data;
       const rows = saved.data.day === day ? saved.data.rows : [];
-      for (const item of rows.filter(r => r.ticker === ticker).reverse()) {
+      for (const item of rows.filter(r => r.ticker === ticker || r.requested === requested).reverse()) {
         const run = await inspect(item.id, item);
         if (['running', 'completed', 'evaluation_failed'].includes(run.status)) return {run, fresh: false};
       }
@@ -53,7 +55,12 @@ export function research({store, launch, now = Date.now}) {
         throw new HttpError(409, 'The team is busy with another analysis.');
       }
       if (rows.length >= 10) throw new HttpError(429, 'The daily allowance renews at 00:00 UTC.');
-      const run = {id: randomUUID(), ticker, date: day, expires: now() + runtimeMs + 2 * launchWindow};
+      if (!validated) {
+        ticker = await validateEquity(ticker);
+        validated = true;
+        continue; // Re-read the ledger and UTC day after the network round trip.
+      }
+      const run = {id: randomUUID(), ticker, requested, date: day, expires: now() + runtimeMs + 2 * launchWindow};
       if (await store.replace(ledgerKey, saved.tag, {version: 1, day, rows: [...rows, run], active: run})) {
         const initial = blank(run);
         await store.create(runKey(run.id), initial);
