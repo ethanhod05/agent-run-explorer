@@ -28,6 +28,9 @@ class Store:
                 );
                 CREATE INDEX IF NOT EXISTS daily_runs ON runs(date,ticker,status);
                 CREATE UNIQUE INDEX IF NOT EXISTS one_worker ON runs(status) WHERE status='running';
+                CREATE TABLE IF NOT EXISTS evaluations (
+                    run_id TEXT PRIMARY KEY REFERENCES runs(id), findings TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS events (
                     run_id TEXT NOT NULL REFERENCES runs(id), id INTEGER NOT NULL, body TEXT NOT NULL,
                     PRIMARY KEY(run_id,id)
@@ -60,7 +63,7 @@ class Store:
     def reserve(self, ticker, day):
         with self.connection(write=True) as db:
             existing = db.execute("SELECT * FROM runs WHERE ticker=? AND date=? "
-                                  "AND status IN ('running','completed')", (ticker, day)).fetchone()
+                                  "AND status IN ('running','completed','evaluation_failed')", (ticker, day)).fetchone()
             if existing:
                 return dict(existing), False
             if db.execute("SELECT 1 FROM runs WHERE status='running'").fetchone():
@@ -85,10 +88,13 @@ class Store:
             event = normalize_event(raw, json.loads(last[0]) if last else None)
             db.execute("INSERT INTO events VALUES (?,?,?)", (rid, event["id"], json.dumps(event)))
 
-    def finish(self, rid, status, report=None, execution_id=None, error=None):
+    def finish(self, rid, status, report=None, execution_id=None, error=None, findings=None):
         with self.connection(write=True) as db:
-            db.execute("UPDATE runs SET status=?, report=?, execution_id=COALESCE(?,execution_id), "
+            updated = db.execute("UPDATE runs SET status=?, report=?, execution_id=COALESCE(?,execution_id), "
                        "error=? WHERE id=? AND status='running'", (status, report, execution_id, error, rid))
+
+            if updated.rowcount and findings is not None:
+                db.execute("INSERT INTO evaluations VALUES (?,?)", (rid, json.dumps(findings)))
 
     def read(self, rid, after=None):
         with self.connection() as db:
@@ -99,4 +105,5 @@ class Store:
                 "SELECT body FROM events WHERE run_id=? AND id>? ORDER BY id", (rid, after or 0))]
             if after is not None:
                 return {"events": events, "status": row["status"]}
-            return {**dict(row), "output": row["report"] or row["error"], "events": events, "findings": []}
+            evaluation = db.execute("SELECT findings FROM evaluations WHERE run_id=?", (rid,)).fetchone()
+            return {**dict(row), "output": row["report"] or row["error"], "events": events, "findings": json.loads(evaluation[0]) if evaluation else []}

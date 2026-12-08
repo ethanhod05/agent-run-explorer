@@ -63,8 +63,8 @@ def create_app(store=None, runner=None, tickers=None, today=None):
 
     def work(run):
         try:
-            report, execution_id = runner(run)
-            store.finish(run["id"], "completed", report, execution_id)
+            report, execution_id, status, findings = runner(run)
+            store.finish(run["id"], status, report, execution_id, findings=findings)
         except Interrupted:
             store.finish(run["id"], "interrupted", error="The research worker stopped before completion.")
         except Exception:
@@ -91,7 +91,7 @@ def create_app(store=None, runner=None, tickers=None, today=None):
             except RuntimeError:
                 store.finish(run["id"], "interrupted", error="The research worker is shutting down.")
                 raise HTTPException(503, "The worker is shutting down.")
-        return {k: run[k] for k in ("id", "ticker", "date", "status")} | {"cached": run["status"] == "completed"}
+        return {k: run[k] for k in ("id", "ticker", "date", "status")} | {"cached": run["status"] in {"completed", "evaluation_failed"}}
 
     def read(rid, after=None):
         try:

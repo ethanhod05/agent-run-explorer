@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from service.app import create_app
+from service.public import final_evaluations, public_event
 from service.store import Store
 from service.worker import Interrupted, ProcessWorker, run_child
 
@@ -29,6 +30,7 @@ class LiveServiceTests(unittest.TestCase):
         self.started = threading.Event()
         self.calls = 0
         self.should_fail = False
+        self.passed = True
 
         def crew(run):
             self.calls += 1
@@ -38,7 +40,7 @@ class LiveServiceTests(unittest.TestCase):
             if not self.release.wait(5) or self.should_fail:
                 raise RuntimeError("internal error with private details")
             self.store.record(run["id"], {"type": "task_complete", "raw_output": "research done"})
-            return "Real fixture report", "fixture-execution"
+            return "Real fixture report", "fixture-execution", *final_evaluations({"thesis_passed": self.passed})
 
         app = create_app(self.store, crew, {"FPS", "HROW"}, lambda: self.today)
         self.client = self.enterContext(TestClient(app))
@@ -71,6 +73,20 @@ class LiveServiceTests(unittest.TestCase):
         last, = self.client.get(url, params={"after": 1}).json()["events"]
         self.assertEqual((last["id"], last["result"]), (2, "research done"))
         self.assertTrue(self.post().json()["cached"])
+        self.assertEqual(self.calls, 1)
+
+    def test_failed_evaluations_keep_report_and_cache(self):
+        self.passed = False
+        self.release.set()
+        run = self.finished(self.post().json()["id"])
+        self.assertEqual(run["status"], "evaluation_failed")
+        self.assertEqual(run["report"], "Real fixture report")
+        self.assertIsNone(run["error"])
+        thesis, = [f for f in run["findings"] if f["evaluation"] == "thesis"]
+        self.assertIs(thesis["passed"], False)
+        cache = self.post().json()
+        self.assertTrue(cache["cached"])
+        self.assertEqual(cache["id"], run["id"])
         self.assertEqual(self.calls, 1)
 
     def test_global_slot_across_midnight(self):
@@ -148,7 +164,8 @@ class WorkerTests(unittest.TestCase):
                     self.on_event(event)
                 Path("output").mkdir()
                 Path(f"output/alpha_investment_report_{self.execution_id}.md").write_text(report)
-                return {"status": "success"}
+                self.on_event({"type": "data_health_result", "overall": "fail"})
+                return {"status": "success", "summary": {"thesis_passed": True}}
 
         # Use a temporary pinned git tree. No developer checkout or credential is needed.
         with tempfile.TemporaryDirectory() as directory:
@@ -179,9 +196,27 @@ class WorkerTests(unittest.TestCase):
                 ):
                     run_child(str(repo), "FPS", run["date"])
                 self.assertEqual((folder / "public-report.md").read_text(), report)
+                results = json.loads((folder / "evaluations.json").read_text())
+                self.assertEqual(results["status"], "evaluation_failed")
+                self.assertEqual(results["findings"][-1]["evaluation"], "data_health")
+                self.assertEqual(results["findings"][-1]["passed"], False)
                 self.assertEqual((folder / "execution.txt").read_text(), trace["execution_id"])
                 delivered = store.read(run["id"])["events"]
                 self.assertEqual(len(delivered), len(trace["events"]))
                 self.assertEqual(delivered[-1]["result"], trace["events"][-1]["raw_output"])
             finally:
                 os.chdir(cwd)
+
+
+    def test_nested_public_payload(self):
+        nested = {"input": [{"api_key": "dummy1", "query": "/home/private/file.csv",
+                             "authorization": "Bearer dummy2"}], "count": 2}
+        with patch.dict(os.environ, {"FINNHUB_API_KEY": "ephemeral-fixture"}):
+            raw = public_event({"type": "tool_call", "tool_input": json.dumps(nested),
+                                "result": {"messages": ["ephemeral-fixture", "/var/data/output.txt",
+                                                       "https://source.example/finance/report"]}})
+        public = json.dumps(raw)
+        for private in ("dummy", "/home", "/var/data", "ephemeral-fixture"):
+            self.assertNotIn(private, public)
+        self.assertEqual(raw["tool_input"]["count"], 2)
+        self.assertIn("https://source.example/finance/report", public)

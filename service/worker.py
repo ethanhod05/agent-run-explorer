@@ -1,5 +1,6 @@
 """Run the exact framework tree in a private, per-analysis process."""
 from importlib.util import find_spec
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -7,6 +8,7 @@ import sys
 import tarfile
 import threading
 
+from service.public import final_evaluations, public_event, public_value
 from service.store import Store
 
 REVISION = "65dc474eac64018257135ee5d7aeb329d9628836"
@@ -71,7 +73,8 @@ class ProcessWorker:
             if code:
                 raise RuntimeError("Research worker failed")
         execution = (folder / "execution.txt").read_text()
-        return (folder / "public-report.md").read_text(), execution
+        evaluation = json.loads((folder / "evaluations.json").read_text())
+        return (folder / "public-report.md").read_text(), execution, evaluation["status"], evaluation["findings"]
 
 
 def run_child(repo, ticker, day):
@@ -91,18 +94,14 @@ def run_child(repo, ticker, day):
     sys.path.insert(0, str(folder / "src"))
     from small_cap_multi_agent_framework.crew import InstitutionalAnalysisCrew
 
-    secrets = [os.environ[k] for k in ("OPENAI_API_KEY", "FINNHUB_API_KEY") if os.environ.get(k)]
-
-    def public_text(value):
-        for private in [*secrets, str(folder)]:
-            value = value.replace(private, "[redacted]")
-        return value
+    health = None
 
     def event(raw):
-        if raw.get("type") in {"tool_call", "task_complete"}:
-            fields = ("type", "timestamp", "agent", "agent_role", "tool", "tool_input",
-                      "result", "description", "raw_output")
-            store.record(folder.name, {k: public_text(str(raw[k])) for k in fields if raw.get(k) is not None})
+        nonlocal health
+        if raw.get("type") == "data_health_result":
+            health = raw
+        elif raw.get("type") in {"tool_call", "task_complete"}:
+            store.record(folder.name, public_event(raw))
 
     crew = InstitutionalAnalysisCrew(tickers=[ticker], on_event=event)
     store.set_execution_id(folder.name, crew.execution_id)
@@ -113,7 +112,9 @@ def run_child(repo, ticker, day):
     report = (folder / "output" / f"alpha_investment_report_{crew.execution_id}.md").read_text()
     if not report.strip():
         raise RuntimeError("Framework produced an empty research brief")
-    (folder / "public-report.md").write_text(public_text(report))
+    status, findings = final_evaluations(result.get("summary", {}), health)
+    (folder / "evaluations.json").write_text(json.dumps({"status": status, "findings": findings}))
+    (folder / "public-report.md").write_text(public_value(report))
     (folder / "execution.txt").write_text(crew.execution_id)
 
 
