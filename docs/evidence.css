@@ -1,0 +1,15 @@
+.claim-evidence {margin:1.5rem 0;min-width:0}
+.claim-evidence h2 {margin:0 0 .75rem;font:normal 1.65rem/1.25 Georgia,serif;letter-spacing:-.025em}
+.claim-ticker {border:1px solid var(--line);background:var(--panel);margin:.7rem 0}
+.claim-ticker h3 {margin:0;padding:.55rem 1rem;color:var(--mint);background:#292630;font:600 .78rem/1.5 var(--mono);letter-spacing:.08em}
+.claim-ticker .claim-group {margin:0;border:0;border-top:1px solid var(--line);padding:0 1rem;min-width:0}
+.claim-group summary {min-height:44px;align-content:center;color:var(--ink);font-weight:550}
+.claim-group summary::marker {color:var(--accent)}
+.claim-group[open] {padding-bottom:1rem}
+.claim-group label,.claim-agent,.claim-provider,.claim-group li small {display:block;font:12px/1.55 var(--mono);color:var(--muted)}
+.claim-group select {display:block;width:100%;margin:.3rem 0 .8rem;padding:.55rem .6rem;min-height:44px}
+.claim-group p,.claim-group ul {margin:.4rem 0;overflow-wrap:anywhere}
+.claim-group .claim-provider {color:var(--gold)}
+.claim-group blockquote {margin:.65rem 0 .9rem;border-left:2px solid var(--mint);padding-left:.8rem;white-space:pre-line}
+.claim-group li+li {margin-top:.65rem}
+.claim-group li small {margin:.15rem 0}
