@@ -6,6 +6,12 @@ for (const [name, hash, heading] of [
   ['Investigate a failed run', 'incident/HROW', 'HROW incident file'],
 ]) {
   test(`${name} opens its destination and Back returns to reception`, async ({page}) => {
+    // Exercise the fully offline configuration regardless of the deployed API origin.
+    await page.route('**/', async route => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/(<meta name="research-api" content=")[^"]*/, '$1');
+      await route.fulfill({response, body});
+    });
     const posts = [];
     page.on('request', r => { if (r.method() === 'POST') posts.push(r.url()); });
     await page.goto('/');
