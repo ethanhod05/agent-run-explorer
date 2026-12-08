@@ -85,3 +85,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:
 .ticker-form label{font-weight:600}.ticker-form input{background:#17151e;min-width:0;max-width:100%;flex:1}.ticker-form button{color:#251f29;background:var(--accent);font-weight:600}
 .live-status{margin:1em 0}.live-status:empty{display:none}
 @media(min-width:980px){.with-brief{display:grid;grid-template-columns:minmax(195px,25%) minmax(0,1fr);gap:24px}.with-brief .case-intro{margin:0}.with-brief .report-metrics{display:grid;grid-template-columns:1fr 1fr}.with-brief .case-intro p{font-size:14px}}
+
+.ticker-list{flex-basis:100%;color:var(--muted);line-height:1.6}
+.live-report,.live-findings{margin:2rem 0;max-width:78ch}
+.report-body p{overflow-wrap:anywhere;margin:.35em 0}
+.report-body h3{margin:1.5em 0 .4em}

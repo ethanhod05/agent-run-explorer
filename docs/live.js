@@ -22,8 +22,19 @@ export function mountLive(container, runId) {
     </form>
     <p class="live-status" role="status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
-    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><pre></pre></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
+    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><div class="report-body"></div></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
+  const supported = document.querySelector('meta[name="research-tickers"]')?.content.split(',').filter(Boolean) || [];
   const form = container.querySelector('form');
+  if (endpoint && supported.length) {
+    const list = document.createElement('datalist');
+    list.id = 'supported-tickers';
+    for (const symbol of supported) list.append(new Option(symbol, symbol));
+    form.elements.ticker.setAttribute('list', list.id);
+    const hint = document.createElement('small');
+    hint.className = 'ticker-list';
+    hint.textContent = 'Available tickers · ' + supported.join(', ');
+    form.append(list, hint);
+  }
   const ticker = form.elements.ticker;
   const start = form.querySelector('button');
   const status = container.querySelector('[role=status]');
@@ -66,7 +77,21 @@ export function mountLive(container, runId) {
     message(prefix + outcome);
     const text = record.report;
     report.hidden = !text;
-    report.querySelector('pre').textContent = text || '';
+    const body = report.querySelector('.report-body');
+    body.replaceChildren();
+    for (const line of (text || '').split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const heading = /^#{1,6}\s+/.test(line);
+      const row = document.createElement(heading ? 'h3' : 'p');
+      const clean = line.replace(/^#{1,6}\s+/, '').replace(/^-\s+/, '• ');
+      for (const part of clean.split(/(\*\*.+?\*\*)/)) {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2,-2); row.append(strong);
+        } else row.append(document.createTextNode(part));
+      }
+      body.append(row);
+    }
     const section = container.querySelector('.live-findings');
     const rows = (record.findings || []).map(finding => {
       const row = document.createElement('li');
