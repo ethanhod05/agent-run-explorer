@@ -302,6 +302,9 @@ export function mountOffice(scene, openFolder) {
   const observer = new ResizeObserver(()=>drawOfficeBackground(background));
   observer.observe(scene);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const bubble = document.createElement('span');
+  bubble.className = 'agent-speech';
+  scene.append(bubble);
   let walk;
   function cancelWalk() { walk?.cancel(); walk = null; }
   motion.addEventListener('change',cancelWalk);
@@ -311,6 +314,16 @@ export function mountOffice(scene, openFolder) {
       const who = AGENTS.indexOf(AGENT_BY_ROLE[event?.agent]);
       const completed = event?.type === 'task_complete';
       folder.hidden = !completed;
+      bubble.hidden = who < 0;
+      if (who >= 0) {
+        const [x,y] = seats[who];
+        bubble.style.left = x+'%';
+        bubble.style.top = y+'%';
+        const symbol = event.input?.ticker || '';
+        bubble.textContent = completed ? 'Task complete' : event.type === 'retry_started'
+          ? 'Revising synthesis' : event.input?.query_type === 'news' ? 'Reading news · '+symbol
+          : event.input?.query_type === 'fundamental' ? 'Checking metrics · '+symbol : 'Using tool';
+      }
       stations.forEach(({sprite,label}, i) => {
         label.classList.toggle('selected',i === who);
         sprite.classList.toggle('selected',i === who);

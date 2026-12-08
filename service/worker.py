@@ -100,7 +100,8 @@ def run_child(repo, ticker, day):
         nonlocal health
         if raw.get("type") == "data_health_result":
             health = raw
-        elif raw.get("type") in {"tool_call", "task_complete"}:
+        elif raw.get("type") in {"tool_call", "task_complete", "analysis_started", "retry_started",
+                                 "grounding_result", "thesis_result", "trajectory_result"}:
             store.record(folder.name, public_event(raw))
 
     crew = InstitutionalAnalysisCrew(tickers=[ticker], on_event=event)

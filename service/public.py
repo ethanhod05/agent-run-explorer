@@ -30,6 +30,19 @@ def public_value(value):
 
 
 def public_event(raw):
+    milestones = {
+        "analysis_started": ("Research started", ("tickers",)),
+        "retry_started": ("Manager revising synthesis", ("ungrounded_tickers", "inconsistent_tickers")),
+        "grounding_result": ("Grounding check", ("ticker_grounding_rate", "numeric_grounding_rate")),
+        "thesis_result": ("Thesis check", ("thesis_consistency_rate", "inconsistent_tickers")),
+        "trajectory_result": ("Trajectory check", ("trajectory_passed", "severity")),
+    }
+    if raw.get("type") in milestones:
+        description, keys = milestones[raw["type"]]
+        return public_value({"type": raw["type"], "timestamp": raw.get("timestamp"),
+                             "description": description,
+                             "agent": "Senior Portfolio Manager" if raw["type"] == "retry_started" else None,
+                             "result": {k: raw[k] for k in keys if k in raw}})
     fields = ("type", "timestamp", "agent", "agent_role", "tool", "tool_input",
               "result", "description", "raw_output")
     event = {k: raw[k] for k in fields if raw.get(k) is not None}

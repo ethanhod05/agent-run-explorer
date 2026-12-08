@@ -76,7 +76,7 @@ export function mountInspector(container, record) {
   }
 
   const browse = node('details',null,'inspection-list');
-  browse.append(node('summary','Browse events'));
+  browse.append(node('summary','Agent activity log'));
   const rows = node('div',null,'inspection-rows');
   browse.append(rows);
   let rowButtons = [];
@@ -91,7 +91,7 @@ export function mountInspector(container, record) {
         group.append(node('summary','Repeated '+ (event.input?.ticker || '') +' calls · '+event.tool));
         rows.append(group);
       } else if (!grouped) group = null;
-      const title = event.type === 'task_complete' ? 'Task complete' : event.tool || event.type;
+      const title = event.type === 'task_complete' ? 'Task complete' : event.tool || event.description || event.type;
       const row = action((i+1) + ' · ' + title,()=>select(i));
       (group || rows).append(row);
       rowButtons.push(row);
@@ -122,7 +122,7 @@ export function mountInspector(container, record) {
   function announceSelection(note) {
     const event = events[index];
     if (!event) return;
-    const summary = event.type === 'task_complete' ? 'Task complete' : event.tool || event.type;
+    const summary = event.type === 'task_complete' ? 'Task complete' : event.tool || event.description || event.type;
     announcement.textContent = ['Selected '+(index+1)+' of '+events.length,summary,counter.textContent,note].filter(Boolean).join('. ');
   }
   function select(i, animate=true, note) {
@@ -177,7 +177,7 @@ export function mountInspector(container, record) {
     if (!redrawEvidence) return;
     const task = event.type === 'task_complete';
     delivery.hidden = !task;
-    title.textContent = task ? 'Task completion' : event.tool || event.type;
+    title.textContent = task ? 'Task completion' : event.tool || event.description || event.type;
     byline.textContent = [event.agent && event.agent + (event.agent_inferred ? ' (inferred)' : ''), event.timestamp].filter(Boolean).join(' · ');
     inputTitle.textContent = task ? 'Recorded task' : 'Tool input';
     const payload = task ? event.description : event.input;

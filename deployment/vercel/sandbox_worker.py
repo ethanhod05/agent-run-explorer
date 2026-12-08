@@ -46,7 +46,8 @@ def main(ticker, day):
         nonlocal previous, health
         if raw.get("type") == "data_health_result":
             health = raw
-        if raw.get("type") in {"tool_call", "task_complete"}:
+        if raw.get("type") in {"tool_call", "task_complete", "analysis_started", "retry_started",
+                                 "grounding_result", "thesis_result", "trajectory_result"}:
             with lock:
                 current = normalize_event(public_event(raw), previous)
                 publish({"event": current})
