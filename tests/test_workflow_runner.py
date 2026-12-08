@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from ps5.workflow_runner import (
+from workflow_runner import (
     example_dir,
     import_historical_run,
     redact_text,
