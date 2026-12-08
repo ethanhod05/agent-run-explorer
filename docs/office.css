@@ -90,3 +90,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:
 .live-report,.live-findings{margin:2rem 0;max-width:78ch}
 .report-body p{overflow-wrap:anywhere;margin:.35em 0}
 .report-body h3{margin:1.5em 0 .4em}
+
+.claim-shortcut{margin:0 0 1rem}
+.claim-evidence h2{scroll-margin-top:5rem}

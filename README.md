@@ -1,4 +1,4 @@
-# Failed-Run Improvement Workflow
+# Agent Run Explorer
 
 Visit the [research office](https://ethanhod05.github.io/agent-run-explorer/). At reception, choose the terminal, report folder, or incident file.
 
@@ -12,7 +12,7 @@ The office art and crew behavior are adapted from the [original framework at its
 
 ## Inspect the Evidence Behind an Investment Call
 
-Open the [FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#brief/FPS) and expand **News sources used in this run** to open the articles the analyst read. Under **Inspect report claims**, choose a reported metric, a sentiment claim or the investment call to see its recorded evidence and evaluation. The market chart shows real closes over its labeled window; use the period buttons and arrow keys to explore it. The brief's date identifies when the analysis was made.
+Open the [FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#brief/FPS) and expand **News sources used in this run** to open the articles the analyst read. Select **Jump to claim evidence**, then choose a reported metric, a sentiment claim or the investment call to see its recorded evidence and evaluation. The market chart shows real closes over its labeled window; use the period buttons and arrow keys to explore it. The brief's date identifies when the analysis was made.
 
 At the [research terminal](https://ethanhod05.github.io/agent-run-explorer/#research), enter an equity symbol. The provider checks new symbols before a fresh run uses the daily allowance. The office shows analyst tool use and handoffs, plus synthesis retries when recorded. The completed report opens with its sources, chart and claim inspection.
 

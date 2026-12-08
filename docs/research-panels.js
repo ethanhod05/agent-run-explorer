@@ -4,6 +4,17 @@ import {mountPriceChart} from './price-chart.js';
 export function mountResearchPanels(container, record) {
   const panel = document.createElement('section');
   container.append(panel);
+  const claims = document.createElement('section');
+  panel.append(claims);
+  const disposeEvidence = mountEvidence(claims, record);
+  const heading = claims.querySelector('h2');
+  heading.tabIndex = -1;
+  const shortcut = document.createElement('button');
+  shortcut.type = 'button';
+  shortcut.className = 'claim-shortcut';
+  shortcut.textContent = 'Jump to claim evidence';
+  shortcut.addEventListener('click', () => heading.focus());
+  container.prepend(shortcut);
   const tickers = record.tickers || [record.ticker].filter(Boolean);
   const cleanups = [];
   for (const ticker of new Set(tickers)) {
@@ -11,11 +22,10 @@ export function mountResearchPanels(container, record) {
     panel.append(chart);
     cleanups.push(mountPriceChart(chart, ticker, record.date));
   }
-  const evidence = document.createElement('section');
-  panel.append(evidence);
-  cleanups.push(mountEvidence(evidence, record));
+  cleanups.push(disposeEvidence);
   return () => {
     for (const dispose of cleanups) if (typeof dispose === 'function') dispose();
+    shortcut.remove();
     panel.remove();
   };
 }
