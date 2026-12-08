@@ -306,7 +306,8 @@ export function mountOffice(scene, openFolder) {
   bubble.className = 'agent-speech';
   scene.append(bubble);
   let walk;
-  function cancelWalk() { walk?.cancel(); walk = null; }
+  let delivery;
+  function cancelWalk() { walk?.cancel(); delivery?.cancel(); walk = null; delivery = null; }
   motion.addEventListener('change',cancelWalk);
   return {
     draw(event, animate) {
@@ -339,7 +340,14 @@ export function mountOffice(scene, openFolder) {
           {translate:`${dx}px ${dy+lift}px`,offset:.48},
           {translate:`${dx}px ${dy+lift}px`,offset:.63,easing:'ease-in-out'},
           {translate:'0 0'}
-        ],{duration:1500});
+        ],{duration:1450});
+        delivery = folder.animate([
+          {opacity:0, scale:'.76', offset:0},
+          {opacity:0, scale:'.76', offset:.40},
+          {opacity:1, scale:'1.13', offset:.57},
+          {opacity:1, scale:'1', offset:.72},
+          {opacity:1, scale:'1'}
+        ],{duration:1450,easing:'ease-out'});
       });
     },
     destroy() {

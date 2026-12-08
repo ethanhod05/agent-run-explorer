@@ -1,12 +1,12 @@
 import {mountEvidence} from './evidence.js';
 import {mountPriceChart} from './price-chart.js';
 
-export function mountResearchPanels(container, record, chartHost) {
+export function mountResearchPanels(container, record, chartHost, selectEvent) {
   const panel = document.createElement('section');
   container.append(panel);
   const claims = document.createElement('section');
   panel.append(claims);
-  const disposeEvidence = mountEvidence(claims, record);
+  const disposeEvidence = mountEvidence(claims, record, selectEvent);
   const heading = claims.querySelector('h2');
   heading.tabIndex = -1;
   const shortcut = document.createElement('button');

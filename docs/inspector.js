@@ -187,6 +187,15 @@ export function mountInspector(container, record) {
   }
   render(false);
   return {
+    selectEvent(id, {focus = true} = {}) {
+      const index = events.findIndex(event => event.id === id);
+      if (index < 0 || disposed) return;
+      select(index);
+      if (focus) {
+        title.tabIndex = -1;
+        title.focus();
+      }
+    },
     update(nextRecord) {
       if (disposed) return;
       const selectedId = events[index]?.id;

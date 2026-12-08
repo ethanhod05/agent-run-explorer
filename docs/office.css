@@ -93,3 +93,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono);color:
 
 .claim-shortcut{margin:0 0 1rem}
 .claim-evidence h2{scroll-margin-top:5rem}
+.hrow-comparison{background:var(--panel);border:1px solid var(--line);padding:clamp(12px,3vw,24px);margin-bottom:24px}
+.hrow-comparison h2{margin-top:0}
+.hrow-comparison button{margin:0 8px 8px 0}
+.hrow-comparison [aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.comparison-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 12px}
+.comparison-columns article{border:1px solid var(--line);padding:12px}
+.comparison-columns article h3{margin-top:0}
+@media(max-width:520px){.comparison-columns{grid-template-columns:1fr}}
+.claim-result mark{display:block;background:#ffd79b;color:#281d20;padding:.35em .6em;margin:.5em 0}

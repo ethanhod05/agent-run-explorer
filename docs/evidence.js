@@ -78,7 +78,17 @@ function byline(parent, events) {
   if (names.length) parent.append(element('p',names.join(' · '),'claim-agent'));
 }
 
-function showMetric(panel, metric, events, grounding, runFinding) {
+function traceButtons(panel, events, selectEvent) {
+  if (!selectEvent) return;
+  for (const id of new Set(events.map(event => event.id).filter(Number.isInteger))) {
+    const button = element('button', 'View office event ' + id);
+    button.type = 'button';
+    button.addEventListener('click', () => selectEvent(id));
+    panel.append(button);
+  }
+}
+
+function showMetric(panel, metric, events, grounding, runFinding, selectEvent) {
   const matches = [];
   for (const event of events.filter(e => e.input.query_type === 'fundamental')) {
     for (const line of String(event.result).split('\n')) {
@@ -91,7 +101,8 @@ function showMetric(panel, metric, events, grounding, runFinding) {
   else {
     const agrees = matches.every(({observed}) => observed.unit === metric.unit && observed.number === metric.number);
     paragraph(panel, agrees ? 'Matches the recorded tool value.' : 'The report and recorded tool values differ.');
-    panel.append(element('blockquote', [...new Set(matches.map(({observed:m}) => m.label + ': ' + m.value))].join('\n')));
+    panel.append(element('mark', [...new Set(matches.map(({observed:m}) => m.label + ': ' + m.value))].join(' · ')));
+    traceButtons(panel, matches.map(match => match.event), selectEvent);
   }
   panel.append(element('strong', 'Numeric grounding'));
   if (grounding?.unverified_numbers?.includes(metric.number)) paragraph(panel,'The evaluator flagged this number as unverified.');
@@ -100,7 +111,7 @@ function showMetric(panel, metric, events, grounding, runFinding) {
   else paragraph(panel, 'No number-level evaluation was recorded.' + (runFinding ? ' Run-wide result: ' + runFinding : ''));
 }
 
-function showNews(panel, claim, events) {
+function showNews(panel, claim, events, selectEvent) {
   const newsEvents = events.filter(e => e.input.query_type === 'news');
   byline(panel,newsEvents);
   const articles = recordedArticles(newsEvents);
@@ -117,6 +128,7 @@ function showNews(panel, claim, events) {
     list.append(li);
   }
   if (list.children.length) panel.append(list);
+  traceButtons(panel, newsEvents, selectEvent);
 }
 
 function picker(group, title, labels, render) {
@@ -138,7 +150,7 @@ function picker(group, title, labels, render) {
   group.append(box);
 }
 
-export function mountEvidence(container, record) {
+export function mountEvidence(container, record, selectEvent) {
   const tickers = record.tickers?.length ? record.tickers : record.ticker ? [record.ticker] : [];
   const reported = sections(record.report,tickers);
   const events = (record.events || []).map(normalize);
@@ -153,14 +165,15 @@ export function mountEvidence(container, record) {
     const tools = events.filter(e => e.type === 'tool_call' && e.input?.ticker === ticker);
     const grounding = evaluation.grounding?.per_ticker?.find(g => g.ticker === ticker);
     picker(group,'Numeric metrics',claims.metrics.map(m => m.label + ': ' + m.value),
-      (panel,i) => showMetric(panel,claims.metrics[i],tools,grounding,finding('grounding')));
-    picker(group,'News sentiment',claims.news,(panel,i) => showNews(panel,claims.news[i],tools));
+      (panel,i) => showMetric(panel,claims.metrics[i],tools,grounding,finding('grounding'),selectEvent));
+    picker(group,'News sentiment',claims.news,(panel,i) => showNews(panel,claims.news[i],tools,selectEvent));
     const call = element('details',null,'claim-group');
     call.append(element('summary','Investment call' + (claims.call ? ' · ' + claims.call : '')));
     const manager = events.filter(e => e.type === 'task_complete' && /portfolio manager/i.test(e.agent)).at(-1);
     const synthesis = readClaims(sections(manager?.result,tickers).get(ticker));
     byline(call,manager ? [manager] : []);
     if (synthesis.call) {
+      traceButtons(call,[manager],selectEvent);
       paragraph(call,'Recorded synthesis · ' + synthesis.call);
       if (synthesis.rationale) call.append(element('blockquote',synthesis.rationale));
       if (claims.call && claims.call !== synthesis.call) paragraph(call,'The report differs from the recorded synthesis.');

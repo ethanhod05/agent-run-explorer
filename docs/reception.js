@@ -1,3 +1,4 @@
+import {mountHrowComparison} from './hrow-comparison.js';
 import {mountResearchPanels} from './research-panels.js';
 import {newsSources} from './news.js';
 import { mountDesk } from './office-art.js';
@@ -82,11 +83,12 @@ function renderCase(container,record,mountInspector) {
   view.append(stage);
   container.append(view);
   const inspector = mountInspector(stage,record);
+  if (record.id === "HROW") mountHrowComparison(container, inspector, record);
   container.append(newsSources(record));
   if (record.report) container.append(evidence('Full recorded report',record.report));
   container.append(evidence('Saved workflow output',record.output,!record.events.length));
   container.append(link('Browse all saved records →','#records','archive-link'));
-  const clearPanels = record.report ? mountResearchPanels(container,record) : null;
+  const clearPanels = record.report ? mountResearchPanels(container, record, null, eventId => inspector.selectEvent(eventId)) : null;
   return () => { inspector.destroy(); clearPanels?.(); };
 }
 async function render() {

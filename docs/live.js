@@ -86,7 +86,7 @@ export function mountLive(container, runId) {
     market.hidden = !text;
     clearPanels?.();
     renderQuestReport(report.querySelector('.report-body'), record);
-    if (text) clearPanels = mountResearchPanels(report, record, market);
+    if (text) clearPanels = mountResearchPanels(report, record, market, eventId => inspector.selectEvent(eventId));
     renderEvaluationCards(container.querySelector('.live-findings'), record, container);
   }
   async function poll() {
