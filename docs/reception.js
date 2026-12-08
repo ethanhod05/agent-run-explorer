@@ -90,7 +90,12 @@ async function render() {
   if (typeof cleanup === 'function') cleanup();
   else cleanup?.destroy?.();
   cleanup = null;
-  const [route,id,...extra] = location.hash.slice(1).split('/');
+  // The original public archive used each example directory as its fragment.
+  const oldNames = {'historical-20261112-114027':'FPS','hrow-infinite-loop':'HROW','smlr-live':'SMLR'};
+  const fragment = location.hash.slice(1);
+  const oldArchive = /^(historical-\d{8}-\d{6}|alpha-analyst-memory-search-violation|hrow-infinite-loop|smlr-live)$/.test(fragment);
+  const path = oldArchive ? 'record/' + (oldNames[fragment] || fragment) : fragment;
+  const [route,id,...extra] = path.split('/');
   const atDesk = !route || route === 'desk';
   for (const a of document.querySelectorAll('.masthead nav a')) {
     const selected = a.hash === (atDesk ? '#desk' : location.hash);

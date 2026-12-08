@@ -47,3 +47,9 @@ for (const width of [390,1280]) {
     }
   });
 }
+
+test('existing public archive links retain their saved case', async ({page}) => {
+  await page.goto('/#historical-20261112-114027');
+  await expect(page.getByRole('heading',{name:'FPS research brief'})).toBeVisible();
+  await expect(page.getByText('128.3%',{exact:false}).first()).toBeVisible();
+});
