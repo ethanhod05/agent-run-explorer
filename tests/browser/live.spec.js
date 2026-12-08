@@ -35,3 +35,48 @@ test('exhausted allowance keeps saved research accessible', async ({page}) => {
   await page.getByRole('link',{name:'Open the FPS brief'}).click();
   await expect(page).toHaveURL(/#brief\/FPS$/);
 });
+
+test('a cached run survives a dropped final read without resubmission', async ({page}) => {
+  await enableTestService(page);
+  let posts = 0;
+  let reads = 0;
+  const raw = {id:'cache1',ticker:'HROW',status:'evaluation_failed',cached:true};
+  await page.route('**/demo-api/runs', route => { posts++; return route.fulfill({json:raw}); });
+  await page.route('**/demo-api/runs/cache1', route => ++reads === 1 ? route.abort() : route.fulfill({
+    json:{...raw,report:'Recorded report with a failed trajectory.',events:[],findings:[]}
+  }));
+  await page.goto('/index.html#research');
+  await page.getByLabel('Ticker symbol').fill('HROW');
+  await page.getByRole('button',{name:'Start research'}).click();
+  await expect(page.getByRole('status')).toContainText('Reopened today’s saved run.', {timeout:8000});
+  await expect(page.getByText('Recorded report with a failed trajectory.')).toBeVisible();
+  expect(posts).toBe(1);
+});
+
+test('a shared interrupted run loads without a POST or an empty research brief', async ({page}) => {
+  await enableTestService(page);
+  let starts = 0;
+  await page.route('**/demo-api/runs', route => { starts++; return route.abort(); });
+  await page.route('**/demo-api/runs/old1', route => route.fulfill({json:{id:'old1',ticker:'FPS',status:'interrupted',error:'Research interrupted.',output:'Research interrupted.',events:[]}}));
+  await page.goto('/index.html#research/old1');
+  await expect(page.getByRole('status')).toHaveText('Research interrupted.');
+  await expect(page.getByRole('heading',{name:'Research brief'})).toHaveCount(0);
+  expect(starts).toBe(0);
+});
+
+test('paused inspection survives reconnect and can return to the latest event', async ({page}) => {
+  await enableTestService(page);
+  const events = require('../../docs/data/FPS.json').events;
+  let attempts=0;
+  await page.route('**/demo-api/runs/watch1', route=>route.fulfill({json:{id:'watch1',ticker:'FPS',status:'running',events:events.slice(0,1)}}));
+  await page.route('**/demo-api/runs/watch1/events?after=*', route=>{
+    const after=Number(new URL(route.request().url()).searchParams.get('after'));
+    if (++attempts === 1) return route.abort();
+    return route.fulfill({json:{status:'running',events:events.filter(e=>e.id>after)}});
+  });
+  await page.goto('/index.html#research/watch1');
+  await page.getByRole('button',{name:'Pause'}).click();
+  await expect(page.getByText('Event 1 of 5')).toBeVisible({timeout:9000});
+  await page.getByRole('button',{name:'Return to latest'}).click();
+  await expect(page.getByText('Event 5 of 5')).toBeVisible();
+});

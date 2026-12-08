@@ -1,6 +1,14 @@
 # Failed-Run Improvement Workflow
 
-Explore the saved outputs in [Agent Run Explorer](https://ethanhod05.github.io/agent-run-explorer/). Opening a record uses no API calls.
+Visit the [research office](https://ethanhod05.github.io/agent-run-explorer/). At reception, choose the terminal, report folder, or incident file.
+
+## Inspect a Research Run
+
+- [Read the FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#brief/FPS). Use **Step forward** to move from the first lookup to the analyst completing a task. Select the delivery folder to read the recorded handoff.
+- [Investigate the HROW failure](https://ethanhod05.github.io/agent-run-explorer/#incident/HROW). Compare **First lookup** with **First repeat**, then select **Trajectory finding** to see the count reach 36.
+- [Research a ticker](https://ethanhod05.github.io/agent-run-explorer/#research). When the service is available, submit one supported symbol and watch the same office follow its run. Pause to examine a result or use **Return to latest**. A completed run can be shared and reopened. The [archive](https://ethanhod05.github.io/agent-run-explorer/#records) works independently of the live service.
+
+The office art and crew behavior are adapted from the [original framework at its pinned revision](https://github.com/ethanhod05/mutli-agent-framework/tree/65dc474eac64018257135ee5d7aeb329d9628836). Saved runs use the evidence in this repository and make no paid API calls.
 
 ## What it does
 

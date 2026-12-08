@@ -12,7 +12,7 @@ function activeRun(value) {
   return null;
 }
 
-export function mountLive(container) {
+export function mountLive(container, runId) {
   const endpoint = [...document.querySelectorAll('meta[name="research-api"]')]
     .map(meta => meta.content.trim()).filter(Boolean).pop()?.replace(/\/$/, '');
   container.innerHTML = `
@@ -22,7 +22,7 @@ export function mountLive(container) {
     </form>
     <p class="live-status" role="status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
-    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><pre></pre></section>`;
+    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><pre></pre></section><section class="live-findings" hidden><h2>Evaluation findings</h2><ul></ul></section>`;
   const form = container.querySelector('form');
   const ticker = form.elements.ticker;
   const start = form.querySelector('button');
@@ -31,6 +31,7 @@ export function mountLive(container) {
   const report = container.querySelector('.live-report');
   const abort = new AbortController();
   let inspector, record, timer;
+  let cached = false;
   const message = text => { status.textContent = text; };
   const lock = enabled => { start.disabled = enabled; ticker.disabled = enabled; };
   async function request(path, options) {
@@ -59,10 +60,21 @@ export function mountLive(container) {
     inspector.update(record);
     activeRun(null);
     lock(false);
-    message(record.status === 'completed' ? 'Research complete.' : (record.error || 'The analysis ended before completion.'));
-    const text = record.report || record.output;
+    const prefix = cached ? 'Reopened today’s saved run. ' : '';
+    const outcome = record.status === 'evaluation_failed' ? 'The report is ready, but an evaluation failed.'
+      : record.status === 'completed' ? 'Research complete.' : (record.error || 'The analysis ended before completion.');
+    message(prefix + outcome);
+    const text = record.report;
     report.hidden = !text;
     report.querySelector('pre').textContent = text || '';
+    const section = container.querySelector('.live-findings');
+    const rows = (record.findings || []).map(finding => {
+      const row = document.createElement('li');
+      row.textContent = finding.evaluation + ' · ' + finding.text;
+      return row;
+    });
+    section.querySelector('ul').replaceChildren(...rows);
+    section.hidden = !rows.length;
   }
   async function poll() {
     const id = encodeURIComponent(record.id);
@@ -104,20 +116,23 @@ export function mountLive(container) {
     if (start.disabled || !endpoint) return;
     const symbol = ticker.value.trim().toUpperCase();
     if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
+    container.querySelector('.live-findings').hidden = true;
     lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true;
     try {
       const raw = await request('/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:symbol})});
       activeRun(raw.id);
+      history.replaceState(null, '', '#research/' + encodeURIComponent(raw.id));
+      cached = raw.cached === true;
       showRun(raw);
       if (ongoing.has(raw.status)) await poll();
-      else finish(await request('/runs/' + encodeURIComponent(raw.id)));
+      else await resume(raw.id);
     } catch (error) {
       if (!abort.signal.aborted) { lock(false); message(error.message); }
     }
   });
   if (!endpoint) { lock(true); message('Live research is offline. Both saved cases are available below.'); }
   else {
-    const prior = activeRun();
+    const prior = runId || activeRun();
     if (prior) void resume(prior);
     else message('Request one ticker. Completed research for today is reused.');
   }

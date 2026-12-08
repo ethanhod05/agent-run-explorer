@@ -65,7 +65,7 @@ function fpsBrief(report) {
   if (call) metric('Recorded call',call[1]);
   for (const name of ['Current Price','P/E Ratio (TTM)','Revenue Growth']) {
     const line = report.split('\n').find(line => line.startsWith('- '+name+':'));
-    if (line) metric(name,line.slice(name.length+3).trim());
+    if (line) metric(name === 'Current Price' ? 'Price at analysis' : name,line.slice(name.length+3).trim());
   }
   intro.append(metrics);
   if (call) intro.append(el('p',call[2]));
@@ -110,10 +110,10 @@ async function render() {
       if (current > 1) main.querySelector('h1').focus({preventScroll:true});
       return;
     }
-    if (route==='research' && !id) {
+    if (route==='research' && !extra.length) {
       const container = heading('Desk terminal','Research a ticker','Enter a stock symbol to request a research run from the team.');
       const {mountLive} = await import('./live.js');
-      if (current === generation) cleanup = mountLive(container);
+      if (current === generation) cleanup = mountLive(container,id);
       return;
     }
     if (route==='records' && !id) {
