@@ -1,0 +1,125 @@
+import { mountInspector } from './inspector.js';
+
+const resumeKey = 'research-office-active-run';
+const ongoing = new Set(['running', 'queued']);
+
+function activeRun(value) {
+  try {
+    if (value === undefined) return sessionStorage.getItem(resumeKey);
+    if (value) sessionStorage.setItem(resumeKey, value);
+    else sessionStorage.removeItem(resumeKey);
+  } catch { /* Navigation still works when session storage is unavailable. */ }
+  return null;
+}
+
+export function mountLive(container) {
+  const endpoint = [...document.querySelectorAll('meta[name="research-api"]')]
+    .map(meta => meta.content.trim()).filter(Boolean).pop()?.replace(/\/$/, '');
+  container.innerHTML = `
+    <form class="ticker-form"><label for="research-ticker">Ticker symbol</label>
+      <input id="research-ticker" name="ticker" placeholder="HROW" required maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Start research</button>
+    </form>
+    <p class="live-status" role="status"></p>
+    <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
+    <div class="live-inspector"></div><section class="live-report" hidden><h2>Research brief</h2><pre></pre></section>`;
+  const form = container.querySelector('form');
+  const ticker = form.elements.ticker;
+  const start = form.querySelector('button');
+  const status = container.querySelector('[role=status]');
+  const stage = container.querySelector('.live-inspector');
+  const report = container.querySelector('.live-report');
+  const abort = new AbortController();
+  let inspector, record, timer;
+  const message = text => { status.textContent = text; };
+  const lock = enabled => { start.disabled = enabled; ticker.disabled = enabled; };
+  async function request(path, options) {
+    const response = await fetch(endpoint + path, {...options, signal:abort.signal, cache:'no-store'});
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      const error = new Error(typeof detail.detail === 'string' ? detail.detail : ({
+        409:'Another analysis is running. Try again shortly.',
+        429:'The daily allowance has been reached.',
+        503:'Live research is temporarily unavailable.'
+      }[response.status] || 'The service could not complete this request.'));
+      error.status = response.status;
+      throw error;
+    }
+    return response.json();
+  }
+  function showRun(raw) {
+    record = {...raw, live:true, source:'Live run', title:raw.ticker || 'Live research', events:raw.events || [], findings:raw.findings || []};
+    inspector?.destroy();
+    stage.replaceChildren();
+    inspector = mountInspector(stage, record);
+    if (record.ticker) ticker.value = record.ticker;
+  }
+  function finish(raw) {
+    record = {...record,...raw,live:true};
+    inspector.update(record);
+    activeRun(null);
+    lock(false);
+    message(record.status === 'completed' ? 'Research complete.' : (record.error || 'The analysis ended before completion.'));
+    const text = record.report || record.output;
+    report.hidden = !text;
+    report.querySelector('pre').textContent = text || '';
+  }
+  async function poll() {
+    const id = encodeURIComponent(record.id);
+    try {
+      const last = record.events.at(-1)?.id || 0;
+      const page = await request('/runs/' + id + '/events?after=' + last);
+      record = {...record, events:record.events.concat(page.events.filter(event => event.id > last))};
+      inspector.update(record);
+      if (!ongoing.has(page.status)) {
+        finish(await request('/runs/' + id));
+        return;
+      }
+      message('Research in progress · ' + record.events.length + ' recorded events');
+      timer = setTimeout(poll, 1250);
+    } catch (error) {
+      if (abort.signal.aborted) return;
+      if (error.status === 404) {
+        activeRun(null); lock(false); message('This run is no longer available.'); return;
+      }
+      message('Connection interrupted. Reconnecting to the same run…');
+      timer = setTimeout(poll, 3500);
+    }
+  }
+  async function resume(id) {
+    try {
+      lock(true);
+      const raw = await request('/runs/' + encodeURIComponent(id));
+      showRun(raw);
+      if (ongoing.has(raw.status)) await poll();
+      else finish(raw);
+    } catch (error) {
+      if (abort.signal.aborted) return;
+      if (error.status === 404) { activeRun(null); lock(false); message(error.message); }
+      else { message('Reconnecting to your previous run…'); timer = setTimeout(() => resume(id), 3500); }
+    }
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (start.disabled || !endpoint) return;
+    const symbol = ticker.value.trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(symbol)) { message('Enter a valid ticker symbol.'); ticker.focus(); return; }
+    lock(true); message('Requesting research for ' + symbol + '…'); report.hidden = true;
+    try {
+      const raw = await request('/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker:symbol})});
+      activeRun(raw.id);
+      showRun(raw);
+      if (ongoing.has(raw.status)) await poll();
+      else finish(await request('/runs/' + encodeURIComponent(raw.id)));
+    } catch (error) {
+      if (!abort.signal.aborted) { lock(false); message(error.message); }
+    }
+  });
+  if (!endpoint) { lock(true); message('Live research is offline. Both saved cases are available below.'); }
+  else {
+    const prior = activeRun();
+    if (prior) void resume(prior);
+    else message('Request one ticker. Completed research for today is reused.');
+  }
+  return () => { abort.abort(); clearTimeout(timer); inspector?.destroy(); };
+}
