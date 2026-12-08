@@ -16,6 +16,12 @@ Open the [FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#b
 
 At the [research terminal](https://ethanhod05.github.io/agent-run-explorer/#research), enter an equity symbol. The provider checks new symbols before a fresh run uses the daily allowance. The office shows analyst tool use and handoffs, plus synthesis retries when recorded. The completed report opens with its sources, chart and claim inspection.
 
+## Quick grading walkthrough
+
+1. Open the [HROW incident](https://ethanhod05.github.io/agent-run-explorer/#incident/HROW). Compare **First lookup** and **First repeat**, then open **Trajectory finding**. The saved trace shows that the first call returned data and that the same lookup was made 36 times.
+2. Open the [FPS research brief](https://ethanhod05.github.io/agent-run-explorer/#brief/FPS). Select **Jump to claim evidence**, expand **News sentiment**, and open a recorded article. Compare the source coverage with the grounding and thesis checks.
+3. Open the [completed MSFT run](https://ethanhod05.github.io/agent-run-explorer/#research/32a7043e-ae94-4af7-b6ae-bf770df27b2e). On desktop, the chart is on the left, the animated office and evaluation cards are in the center, and the report is on the right. Select **Inspect numeric metrics** on the grounding card to jump from the check to the underlying claim evidence. This link reopens an existing run without starting a new analysis.
+
 ## What it does
 
 This workflow runs the existing small-cap multi-agent framework, evaluates the resulting report
