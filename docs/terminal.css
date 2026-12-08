@@ -63,3 +63,28 @@ body:has(.research-terminal) {
 .evaluation-cards meter { width:min(65%,180px); }
 .evaluation-cards button { display:block; margin-top:.55em; }
 @keyframes check-reveal { from { opacity:0; translate:0 5px; } to { opacity:1; translate:0 0; } }
+
+/* Match the original terminal's controls, arena, and report columns. */
+@media (min-width: 1101px) {
+  main.research-terminal {
+    max-width: 1400px;
+    padding-inline: 20px;
+  }
+  .research-terminal .route-body {
+    display: grid;
+    grid-template-columns: minmax(230px, .85fr) minmax(0, 1.8fr) minmax(300px, 1.1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .research-terminal .terminal-sidebar,
+  .research-terminal .terminal-office,
+  .research-terminal .live-report { min-width: 0; }
+  .research-terminal .terminal-sidebar { position: sticky; top: 16px; }
+  .research-terminal .live-report {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}

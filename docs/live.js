@@ -19,7 +19,7 @@ export function mountLive(container, runId) {
     .map(meta => meta.content.trim()).filter(Boolean).pop()?.replace(/\/$/, '');
   container.closest("main").classList.add("research-terminal");
   container.innerHTML = `
-    <section class="quest-controls"><h2>&gt; NEW QUEST</h2>
+    <div class="terminal-sidebar"><section class="quest-controls"><h2>&gt; NEW QUEST</h2>
     <form class="ticker-form"><label for="research-ticker">Ticker symbol</label>
       <input id="research-ticker" name="ticker" placeholder="Enter a ticker" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="ticker-ideas" aria-label="Common ticker examples"><span>Try</span>
@@ -31,7 +31,9 @@ export function mountLive(container, runId) {
     </form>
     <p class="live-status" role="status" aria-label="Research status"></p>
     <p><a href="#brief/FPS">Open the FPS brief</a> · <a href="#incident/HROW">Inspect the HROW incident</a></p>
-    </section><div class="live-market" hidden></div><div class="live-inspector"></div><section class="live-findings" hidden><h2>&gt; EVALUATION FINDINGS</h2><div class="evaluation-cards"></div></section><section class="live-report" hidden><h2>&gt; QUEST REPORT</h2><div class="report-body"></div></section>`;
+    </section><div class="live-market" hidden></div></div>
+    <div class="terminal-office"><div class="live-inspector"></div><section class="live-findings" hidden><h2>&gt; EVALUATION FINDINGS</h2><div class="evaluation-cards"></div></section></div>
+    <section class="live-report" hidden><h2>&gt; QUEST REPORT</h2><div class="report-body"></div></section>`;
   const form = container.querySelector('form');
   const ticker = form.elements.ticker;
   const start = form.querySelector('[type=submit]');
