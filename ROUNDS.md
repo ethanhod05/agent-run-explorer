@@ -15,3 +15,17 @@ They can now, instead of only running new tickers each run, be greeted at the fr
 ### Why next (my own words)
 
 It turns it from a simple workflow to having full control and visibility into the agentic decision-making and trace execution.
+
+## 2. Inspect the Evidence Behind an Investment Call
+
+- **Spec:** docs/superpowers/specs/2026-12-07-investment-call-evidence-design.md
+- **Plan:** docs/superpowers/plans/2026-12-07-investment-call-evidence.md
+- **Commits:** ce97128..d964813
+
+### What's new (my own words)
+
+The user can now use the research terminal which can accepts provider-recognized equity symbols beyond the original 14. The user can now open the articles the news agent pulled from. The user can also now check the evidence behind a reported number or investment call, and explore real closing prices with the interactive chart.
+
+### Why next (my own words)
+
+It aligns deeply with my original mission of using this multi-agent framework as a investment analysis tool, as much as it is an agent evaluation tool. It gives users the ability to dive deeper into the research beyond just the agent's analysis.
